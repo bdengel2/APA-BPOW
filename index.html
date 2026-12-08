@@ -8,6 +8,8 @@
   </title>
   <style>
    
+
+   
 :root {
   font-family:Inter,Segoe UI,Arial,sans-serif;
   color:#e9f0f7;
@@ -923,6 +925,16 @@ tbody tr:hover {
   }
 }
 
+  
+
+.profile-filters label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 210px; font-size: 13px; color: #46576a; }
+.profile-filters select { width: 100%; }
+.profile-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.profile-tile { background: #fff; border: 1px solid #e4dccc; border-radius: 8px; padding: 11px; min-width: 0; }
+.profile-tile strong { display: block; font-size: clamp(18px, 2.5vw, 24px); color: #245477; overflow-wrap: anywhere; }
+.profile-tile span { font-size: 11px; color: #65788a; }
+@media(max-width:420px) { .profile-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
   </style>
  </head>
  <body>
@@ -997,11 +1009,8 @@ tbody tr:hover {
         <option value="matchpoints">
          Average match points
         </option>
-        <option value="rackswon">
-         Racks won per match
-        </option>
-        <option value="rackslost">
-         Racks lost per match
+        <option value="rackwin">
+         Rack Win %
         </option>
         <option value="ballpoints">
          Ball points per match
@@ -1020,18 +1029,6 @@ tbody tr:hover {
       Current session and lifetime are compared below.
      </p>
      <div class="winbars" id="winBars">
-     </div>
-    </div>
-    <div class="panel">
-     <h2>
-      Team Progress
-     </h2>
-     <div id="progressChart">
-     </div>
-     <p class="muted small">
-      The line shows cumulative team points from imported match results. Actual division ranking requires standings for every team in the division; no rank is inferred from partial data.
-     </p>
-     <div id="divisionStandings">
      </div>
     </div>
    </section>
@@ -1072,6 +1069,24 @@ tbody tr:hover {
        <select id="profileSession">
         <option value="all">
          Lifetime
+        </option>
+       </select>
+      </label>
+     </div>
+     <div class="toolbar profile-filters">
+      <label>
+       Opponent skill level
+       <select id="profileOppSL">
+        <option value="all">
+         All skill levels
+        </option>
+       </select>
+      </label>
+      <label>
+       Specific opponent
+       <select id="profileOpponent">
+        <option value="all">
+         All opponents
         </option>
        </select>
       </label>
@@ -1336,6 +1351,8 @@ tbody tr:hover {
   </main>
   <script>
    
+
+   
 'use strict';
 const $ = x => document.getElementById(x), KEY = 'apa-bpow-data-v1', TEAM = 'apa-bpow-current-team';
 let db = { schemaVersion: 2, teams: [], records: [] }, teamId = localStorage.getItem(TEAM) || '13098130', profileId = null;
@@ -1361,15 +1378,80 @@ function table(head, rows) { return '<table><thead><tr>' + head.map(x => '<th>' 
 function empty(text) { return `<div class="empty">${esc(text)}</div>`; }
 function record(key, fmt) { const s = calc(playerRows(key, fmt)); return s.played ? `${s.w}-${s.l} (${s.pct})` : '—'; }
 function matchTable(rows) { return rows.length ? table(['Date', 'Format', 'Opponent', 'Opp. SL', 'Result', '8B Racks', 'Opp. Racks', '8B Points', 'Opp. Points', '9B Match Points', 'Opp. Match Points', '9B Ball Points', 'Opp. Ball Points', 'Session'], rows.map(r => [esc(r.date), esc(r.format), esc(r.opponent), esc(r.opponentSL), esc(r.result), esc(r.racksWon ?? '—'), esc(r.racksLost ?? '—'), esc(r.eightPoints ?? '—'), esc(r.opponentEightPoints ?? '—'), esc(r.nineMatchPoints ?? (r.format === 'NINE' ? r.points : null) ?? '—'), esc(r.opponentNineMatchPoints ?? '—'), esc(r.nineBallPoints ?? '—'), esc(r.opponentNineBallPoints ?? '—'), esc(r.session)])) : empty('No match records available.'); }
-function formatPanel(key, fmt) { const rows = playerRows(key, fmt).filter(r => $('profileSession').value === 'all' || r.session === $('profileSession').value), s = calc(rows), detail = fmt === 'EIGHT' ? `Racks: ${s.racks} won / ${s.oppracks} lost · Avg match points: ${(s.ep / (s.played || 1)).toFixed(2)} · Opp. avg: ${(s.oep / (s.played || 1)).toFixed(2)}` : `Ball points: ${s.np} earned / ${s.onp} opponent · Avg match points: ${(s.nineMatch / (s.played || 1)).toFixed(2)} · Avg ball points: ${(s.np / (s.played || 1)).toFixed(1)}`; let groups = new Map(); for (const r of rows) {
-    let k = r.session || 'Unknown';
-    if (!groups.has(k))
-        groups.set(k, []);
-    groups.get(k).push(r);
-} return `<h3 class="format-title">${fmt === 'EIGHT' ? '8-Ball' : '9-Ball'}</h3><div class="metrics">${cards([['Matches', s.played], ['Wins', s.w], ['Losses', s.l], ['Win %', s.pct]])}</div><p class="muted small">${detail}</p><h3>Session Breakdown</h3><div class="tablewrap">${groups.size ? table(['Session', 'Played', 'Won', 'Lost', 'Win %'], [...groups].map(([k, v]) => { let a = calc(v); return [esc(k), a.played, a.w, a.l, a.pct]; })) : empty('No sessions for this format.')}</div><h3>Match History</h3><div class="tablewrap">${matchTable(rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))))}</div>`; }
+function profileFilteredRows(key, fmt) {
+    const session = $('profileSession').value;
+    const skill = $('profileOppSL').value;
+    const opponent = $('profileOpponent').value;
+    return playerRows(key, fmt).filter(r =>
+        (session === 'all' || r.session === session) &&
+        (skill === 'all' || String(r.opponentSL) === skill) &&
+        (opponent === 'all' || oppKey(r) === opponent)
+    );
+}
+function profileTiles(rows, fmt) {
+    const s = calc(rows);
+    const average = (value, denominator = s.played) => denominator ? (value / denominator).toFixed(2) : '—';
+    const values = fmt === 'EIGHT'
+        ? [['Racks won', s.racks], ['Racks lost', s.oppracks],
+           ['Rack win %', s.racks + s.oppracks ? (100 * s.racks / (s.racks + s.oppracks)).toFixed(1) + '%' : '—'],
+           ['Avg match points', average(s.ep)], ['Opp. avg match points', average(s.oep)]]
+        : [['Ball points', s.np], ['Opp. ball points', s.onp],
+           ['Ball points per match', average(s.np)], ['Avg match points', average(s.nineMatch)],
+           ['Opp. avg match points', average(s.opponentNineMatch)]];
+    return '<div class="profile-tiles">' + values.map(([label, value]) =>
+        `<div class="profile-tile"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`
+    ).join('') + '</div>';
+}
+function skillLevelSummary(rows, fmt) {
+    const groups = new Map();
+    for (const r of rows) {
+        const sl = r.opponentSL === '' || r.opponentSL == null ? 'Unknown' : String(r.opponentSL);
+        if (!groups.has(sl)) groups.set(sl, []);
+        groups.get(sl).push(r);
+    }
+    if (!groups.size) return empty('No opponent skill-level results for these filters.');
+    return table(['Opponent SL', 'Matches', 'W', 'L', 'Win %', 'Avg match points', fmt === 'EIGHT' ? 'Rack win %' : 'Ball points / match'],
+        [...groups].sort(([a], [b]) => Number(a) - Number(b)).map(([sl, group]) => {
+            const x = calc(group);
+            const points = fmt === 'EIGHT' ? x.ep : x.nineMatch;
+            const secondary = fmt === 'EIGHT'
+                ? (x.racks + x.oppracks ? (100 * x.racks / (x.racks + x.oppracks)).toFixed(1) + '%' : '—')
+                : (x.played ? (x.np / x.played).toFixed(1) : '—');
+            return [esc(sl), x.played, x.w, x.l, x.pct, x.played ? (points / x.played).toFixed(2) : '—', secondary];
+        })
+    );
+}
+function formatPanel(key, fmt) {
+    const rows = profileFilteredRows(key, fmt), s = calc(rows);
+    const groups = new Map();
+    for (const r of rows) {
+        const session = r.session || 'Unknown';
+        if (!groups.has(session)) groups.set(session, []);
+        groups.get(session).push(r);
+    }
+    const sessionTable = groups.size ? table(['Session', 'Played', 'Won', 'Lost', 'Win %'],
+        [...groups].map(([session, values]) => {
+            const x = calc(values);
+            return [esc(session), x.played, x.w, x.l, x.pct];
+        })) : empty('No sessions for this selection.');
+    return `<h3 class="format-title">${fmt === 'EIGHT' ? '8-Ball' : '9-Ball'}</h3>
+        <div class="metrics">${cards([['Matches', s.played], ['Wins', s.w], ['Losses', s.l], ['Win %', s.pct]])}</div>
+        ${profileTiles(rows, fmt)}
+        <h3>By Opponent Skill Level</h3><div class="tablewrap">${skillLevelSummary(rows, fmt)}</div>
+        <h3>Session Breakdown</h3><div class="tablewrap">${sessionTable}</div>
+        <h3>Match History</h3><div class="tablewrap">${matchTable(rows.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))))}</div>`;
+}
+function updateProfileFilters(key) {
+    const rows = playerRows(key).filter(r => $('profileSession').value === 'all' || r.session === $('profileSession').value);
+    const skills = [...new Set(rows.map(r => r.opponentSL).filter(v => v !== '' && v != null))].sort((a,b) => Number(a) - Number(b));
+    options($('profileOppSL'), [['all', 'All skill levels'], ...skills.map(x => [String(x), 'SL ' + x])]);
+    const opponents = new Map();
+    for (const r of rows) opponents.set(oppKey(r), r.opponent);
+    options($('profileOpponent'), [['all', 'All opponents'], ...[...opponents].sort((a,b) => String(a[1]).localeCompare(String(b[1])))]);
+}
 function openProfile(key) { if (profileId !== key)
     $('profileSession').value = 'all'; let p = players().find(p => p.key === key); if (!p)
-    return; profileId = key; $('profileName').textContent = p.name + ' · Player Profile'; const ses = [...new Set(playerRows(key).map(r => r.session).filter(Boolean))].sort().reverse(); options($('profileSession'), [['all', 'Lifetime'], ...ses.map(x => [x, x])]); $('profileContent').innerHTML = '<div class="profile-game" data-game="EIGHT">' + formatPanel(key, 'EIGHT') + '</div><div class="profile-game" data-game="NINE">' + formatPanel(key, 'NINE') + '</div>'; applyMobileGame(); $('directoryPanel').classList.add('hidden'); $('profilePanel').classList.remove('hidden'); $('profilePanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#player-' + encodeURIComponent(key)); }
+    return; profileId = key; $('profileName').textContent = p.name + ' · Player Profile'; const ses = [...new Set(playerRows(key).map(r => r.session).filter(Boolean))].sort().reverse(); options($('profileSession'), [['all', 'Lifetime'], ...ses.map(x => [x, x])]); updateProfileFilters(key); $('profileContent').innerHTML = '<div class="profile-game" data-game="EIGHT">' + formatPanel(key, 'EIGHT') + '</div><div class="profile-game" data-game="NINE">' + formatPanel(key, 'NINE') + '</div>'; applyMobileGame(); $('directoryPanel').classList.add('hidden'); $('profilePanel').classList.remove('hidden'); $('profilePanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#player-' + encodeURIComponent(key)); }
 function closeProfile() { profileId = null; $('profilePanel').classList.add('hidden'); $('directoryPanel').classList.remove('hidden'); $('directoryPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', location.pathname + location.search); }
 function directory() { const q = $('search').value.trim().toLowerCase(), fmt = $('directoryFormat').value, ps = players().filter(p => String(p.name).toLowerCase().includes(q) && (fmt === 'all' || playerRows(p.key, fmt).length)); $('directory').innerHTML = ps.length ? table(['Player', '8-ball', '9-ball', 'Profile'], ps.map(p => [esc(p.name) + (currentIds().has(p.key) ? '<span class="badge">Current BPOW</span>' : ''), record(p.key, 'EIGHT'), record(p.key, 'NINE'), `<button class="linkbutton" data-profile="${esc(p.key)}">View Profile</button>`])) : empty('No players found.'); }
 function options(el, items, all) { let prev = el.value; el.innerHTML = (all ? `<option value="all">${esc(all)}</option>` : '') + items.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(''); if ([...el.options].some(o => o.value === prev))
@@ -1407,25 +1489,12 @@ function calculatePlanner() { const fmt = $('anFormat').value, ours = teamRoster
 } const optionsList = ours.map(p => { let e = matchupEvidence(p, target, fmt), future = bestFuture(ours.filter(x => x.key !== p.key), theirs.filter(x => x.key !== target.key), fmt); return { p, e, future, total: e.score + future }; }).sort((a, b) => b.total - a.total).slice(0, 3); $('recommendations').innerHTML = '<div class="options">' + optionsList.map((x, i) => `<div class="option"><small>OPTION ${i + 1}</small><b>${esc(x.p.name)}</b><p>SL ${esc(x.p.sl || '?')} vs SL ${esc(target.sl || '?')}</p><div class="score">${(x.e.score * 100).toFixed(0)}%</div><small>Smoothed historical win estimate, not a guaranteed probability</small><p class="small">Head-to-head: ${x.e.headWins}/${x.e.exact} · Same-SL sample: ${x.e.similar} matches</p><small>Future pairing potential: ${x.future.toFixed(2)} · Combined planning score: ${x.total.toFixed(2)}</small></div>`).join('') + '</div><p class="muted small">Ranking balances this pairing with best remaining pairings. It uses historical match outcomes with a neutral prior and gives extra weight to head-to-head history. This is a decision aid, not a prediction. Availability is based on the imported roster and your selections.</p>'; }
 function summaryTeam(format) { return format === 'NINE' && teamId === '13098130' ? '13098271' : teamId; }
 function currentSessionFor(format) { const rows = db.records.filter(r => r.format === format && String(r.teamId) === summaryTeam(format)); return [...new Set(rows.map(r => r.session).filter(Boolean))].sort((a, b) => { const ra = rows.filter(r => r.session === a).map(r => r.date).sort().pop() || ''; const rb = rows.filter(r => r.session === b).map(r => r.date).sort().pop() || ''; return rb.localeCompare(ra); })[0] || ''; }
-function renderSummary() { let format = $('summaryFormat').value, session = currentSessionFor(format), sel = $('summarySession').value; options($('summarySession'), [['current', 'Current Session' + (session ? ' · ' + session : '')], ['all', 'Lifetime']]); $('summarySession').value = sel === 'all' ? 'all' : 'current'; let summaryId = summaryTeam(format); const currentKeys = new Set(db.records.filter(r => r.format === format && String(r.teamId) === summaryId).map(playerKey)); const allTeamIds = new Set(db.teams.filter(t => t.name && /big pitcher of water/i.test(t.name)).map(t => String(t.id))); allTeamIds.add(summaryId); const pastKeys = new Set(db.records.filter(r => r.format === format && allTeamIds.has(String(r.teamId))).map(playerKey)); let selectedKeys = $('showRetired').checked ? pastKeys : currentKeys; let members = players().filter(p => selectedKeys.has(p.key)); let rows = members.flatMap(p => playerRows(p.key, format)); let filtered = sel === 'all' ? rows : rows.filter(r => r.session === session); let stats = calc(filtered); let avg = filtered.length ? (filtered.reduce((a, r) => a + number(format === 'EIGHT' ? r.eightPoints : r.nineMatchPoints ?? r.points), 0) / filtered.length).toFixed(2) : '—'; $('teamSummaryCards').innerHTML = cards([['Team Total Win Percentage', stats.pct], ['Average Match Points', avg]]); let metric = $('barMetric').value; const allowed = format === 'EIGHT' ? ['win', 'matchpoints', 'rackswon', 'rackslost'] : ['win', 'matchpoints', 'ballpoints']; if (!allowed.includes(metric)) {
+function renderSummary() { let format = $('summaryFormat').value, session = currentSessionFor(format), sel = $('summarySession').value; options($('summarySession'), [['current', 'Current Session' + (session ? ' · ' + session : '')], ['all', 'Lifetime']]); $('summarySession').value = sel === 'all' ? 'all' : 'current'; let summaryId = summaryTeam(format); const currentKeys = new Set(db.records.filter(r => r.format === format && String(r.teamId) === summaryId).map(playerKey)); const allTeamIds = new Set(db.teams.filter(t => t.name && /big pitcher of water/i.test(t.name)).map(t => String(t.id))); allTeamIds.add(summaryId); const pastKeys = new Set(db.records.filter(r => r.format === format && allTeamIds.has(String(r.teamId))).map(playerKey)); let selectedKeys = $('showRetired').checked ? pastKeys : currentKeys; let members = players().filter(p => selectedKeys.has(p.key)); let rows = members.flatMap(p => playerRows(p.key, format)); let filtered = sel === 'all' ? rows : rows.filter(r => r.session === session); let stats = calc(filtered); let avg = filtered.length ? (filtered.reduce((a, r) => a + number(format === 'EIGHT' ? r.eightPoints : r.nineMatchPoints ?? r.points), 0) / filtered.length).toFixed(2) : '—'; $('teamSummaryCards').innerHTML = cards([['Team Total Win Percentage', stats.pct], ['Average Match Points', avg]]); let metric = $('barMetric').value; const allowed = format === 'EIGHT' ? ['win', 'matchpoints', 'rackwin'] : ['win', 'matchpoints', 'ballpoints']; if (!allowed.includes(metric)) {
     metric = 'win';
     $('barMetric').value = 'win';
 } for (const o of $('barMetric').options)
-    o.hidden = !allowed.includes(o.value); const names = { win: 'Win Percentage', matchpoints: 'Average Match Points', rackswon: 'Racks Won per Match', rackslost: 'Racks Lost per Match', ballpoints: 'Ball Points per Match' }; $('barTitle').textContent = 'Player ' + names[metric]; $('barDescription').textContent = 'Blue: current session · Gold: lifetime. Former members are included only when enabled.'; const value = rows => { let a = calc(rows); if (!a.played)
-    return null; return metric === 'win' ? a.w / a.played * 100 : metric === 'matchpoints' ? (format === 'EIGHT' ? a.ep : a.nineMatch) / a.played : metric === 'rackswon' ? a.racks / a.played : metric === 'rackslost' ? a.oppracks / a.played : a.np / a.played; }; let pairs = members.map(p => { let life = playerRows(p.key, format), curr = life.filter(r => r.session === session); return { p, life: value(life), curr: value(curr), former: !currentKeys.has(p.key) }; }); let maximum = metric === 'win' ? 100 : Math.max(1, ...pairs.flatMap(x => [x.life ?? 0, x.curr ?? 0])); let fmt = v => v == null ? '—' : metric === 'win' ? v.toFixed(1) + '%' : v.toFixed(2); const bar = (v, cls) => `<div class="bartrack"><div class="barfill ${cls}" style="width:${v == null ? 0 : Math.min(100, 100 * v / maximum).toFixed(1)}%"></div></div>`; $('winBars').innerHTML = pairs.length ? pairs.map(x => `<div class="winrow"><strong>${esc(x.p.name)}${x.former ? ' <span class="badge">Former</span>' : ''}</strong><div class="barcell">Current session <b>${fmt(x.curr)}</b>${bar(x.curr, '')}</div><div class="barcell">Lifetime <b>${fmt(x.life)}</b>${bar(x.life, 'lifetime')}</div></div>`).join('') : empty('No player data for this selection.'); renderTeamProgress(format, session); }
-function renderTeamProgress(format, session) { const target = summaryTeam(format); let division = db.teams.find(t => String(t.id) === target)?.division; const rows = db.records.filter(r => r.format === format && r.session === session && r.matchId != null && (!division || db.teams.some(t => String(t.id) === String(r.teamId) && String(t.division) === String(division)))); const teams = new Map(); for (const r of rows) {
-    let id = String(r.teamId), key = String(r.matchId);
-    if (!teams.has(id))
-        teams.set(id, { name: r.team || id, matches: new Map() });
-    let t = teams.get(id);
-    if (!t.matches.has(key))
-        t.matches.set(key, { date: r.date, points: 0 });
-    t.matches.get(key).points += number(format === 'EIGHT' ? r.eightPoints : r.nineMatchPoints ?? r.points);
-} let series = [...teams].map(([id, t]) => { let total = 0; return { id, name: t.name, values: [...t.matches.values()].sort((a, b) => a.date.localeCompare(b.date)).map(m => ({ date: m.date, points: total += m.points })), total }; }).filter(t => t.values.length).sort((a, b) => b.total - a.total); if (!series.length) {
-    $('progressChart').innerHTML = empty('No team progress data for this session.');
-    $('divisionStandings').innerHTML = '';
-    return;
-} let max = Math.max(1, ...series.flatMap(t => t.values.map(x => x.points))), maxWeeks = Math.max(...series.map(t => t.values.length)), w = 720, h = 270, pad = 44, colors = ['#247da7', '#b28b35', '#7c9b7e', '#aa6f82', '#7b79aa', '#c17f50', '#648c98', '#8e9171']; let paths = series.map((t, i) => { let pts = t.values.map((x, j) => `${pad + (w - 2 * pad) * (maxWeeks === 1 ? .5 : j / (maxWeeks - 1))},${h - pad - (h - 2 * pad) * x.points / max}`).join(' '); return `<polyline points="${pts}" fill="none" stroke="${t.id === target ? '#176d9a' : colors[i % colors.length]}" stroke-width="${t.id === target ? 4 : 2}" opacity="${t.id === target ? 1 : .65}"/>`; }).join(''); $('progressChart').innerHTML = `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Cumulative imported team points by week"><line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" class="chartgrid"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" class="chartgrid"/>${paths}<text x="${pad + 4}" y="${pad + 4}" class="chartlabel">${max} pts</text><text x="${w - pad}" y="${h - 8}" text-anchor="end" class="chartlabel">Match weeks (imported)</text></svg>`; $('divisionStandings').innerHTML = '<h3>Comparison of Imported Teams</h3>' + table(['Team', 'Recorded points', 'Matches represented'], series.map(t => [esc(t.name) + (t.id === target ? ' <span class="badge">BPOW</span>' : ''), t.total, t.values.length])) + '<p class="muted small">This comparison includes only teams with imported match records, not official full-division standings. Placement and complete division history require the division standings feed.</p>'; }
+    o.hidden = !allowed.includes(o.value); const names = { win: 'Win Percentage', matchpoints: 'Average Match Points', rackwin: 'Rack Win Percentage', ballpoints: 'Ball Points per Match' }; $('barTitle').textContent = 'Player ' + names[metric]; $('barDescription').textContent = 'Blue: current session · Gold: lifetime. Former members are included only when enabled.'; const value = rows => { let a = calc(rows); if (!a.played)
+    return null; return metric === 'win' ? a.w / a.played * 100 : metric === 'matchpoints' ? (format === 'EIGHT' ? a.ep : a.nineMatch) / a.played : metric === 'rackwin' ? (a.racks + a.oppracks ? a.racks / (a.racks + a.oppracks) * 100 : null) : a.np / a.played; }; let pairs = members.map(p => { let life = playerRows(p.key, format), curr = life.filter(r => r.session === session); return { p, life: value(life), curr: value(curr), former: !currentKeys.has(p.key) }; }); let maximum = metric === 'win' || metric === 'rackwin' ? 100 : metric === 'matchpoints' ? (format === 'EIGHT' ? 3 : 20) : 75; let fmt = v => v == null ? '—' : (metric === 'win' || metric === 'rackwin') ? v.toFixed(1) + '%' : v.toFixed(2); const bar = (v, cls) => `<div class="bartrack"><div class="barfill ${cls}" style="width:${v == null ? 0 : Math.min(100, 100 * v / maximum).toFixed(1)}%"></div></div>`; $('winBars').innerHTML = pairs.length ? pairs.map(x => `<div class="winrow"><strong>${esc(x.p.name)}${x.former ? ' <span class="badge">Former</span>' : ''}</strong><div class="barcell">Current session <b>${fmt(x.curr)}</b>${bar(x.curr, '')}</div><div class="barcell">Lifetime <b>${fmt(x.life)}</b>${bar(x.life, 'lifetime')}</div></div>`).join('') : empty('No player data for this selection.');  }
 function applyMobileGame() { let v = $('mobileGame').value; document.querySelectorAll('.profile-game').forEach(x => x.classList.toggle('mobile-hidden', x.dataset.game !== v)); }
 function render() { $('teamLabel').textContent = teamId; $('currentTeam').value = teamId; const current = players().filter(p => currentIds().has(p.key)); renderSummary(); directory(); matchup(); teamOptions(); buildAvailability(); updateDoubleOptions(); if (night.started) {
     $('ourTeam').value = night.ourTeam;
@@ -1657,6 +1726,7 @@ catch { } try {
 }
 catch { } render(); })();
 
+  
   </script>
  </body>
 </html>
