@@ -155,6 +155,64 @@
     .recommendation { background: #f7f5ef; border-top: 3px solid #517f99; border-radius: 2px; }
     .recommendation:first-child { border-top-color: #ad8640; }
     @media(max-width:760px) { .panel { padding: 14px; } nav button { padding: 11px 10px; } }
+
+    /* Sports forecasting editorial treatment: consistent sans-serif and information-first layout. */
+    :root { font-family: Arial, Helvetica, sans-serif; color: #242424; background: #fff; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #fff; color: #242424; }
+    button, input, select, textarea, .upload { font-family: inherit; }
+    header { background: #fff; border-bottom: 1px solid #d7d7d7; padding-top: 23px; padding-bottom: 0; box-shadow: none; }
+    h1 { font-family: inherit; font-size: clamp(26px,3.5vw,38px); font-weight: 800; letter-spacing: -.045em; color: #181818; }
+    header p { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; color: #666; }
+    nav { border-top: 0; padding-top: 0; gap: 24px; }
+    nav button { font-size: 12px; font-weight: 700; color: #666; border: 0; border-bottom: 3px solid transparent; padding: 14px 2px; }
+    nav button:hover { background: none; color: #222; }
+    nav button.active { background: none; color: #222; border: 0; border-bottom: 3px solid #df3a32; }
+    main { max-width: 1100px; margin-top: 25px; }
+    .panel { background: white; border: 0; border-top: 4px solid #222; border-radius: 0; padding: 19px 0; margin-bottom: 26px; box-shadow: none; }
+    .panel h2 { font-family: inherit; font-weight: 800; font-size: 23px; letter-spacing: -.035em; color: #1b1b1b; }
+    h3 { color: #222; font-size: 15px; }
+    .metric { background: #f6f6f6; border: 0; border-top: 2px solid #d93b34; border-radius: 0; padding: 17px; }
+    .metric strong { font-family: inherit; font-size: clamp(24px,3vw,34px); font-weight: 800; color: #222; }
+    .metric span { color: #777; }
+    .tablewrap { border: 0; border-radius: 0; }
+    table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th { background: #f1f1f1; border-bottom: 2px solid #222; color: #333; }
+    td { border-bottom: 1px solid #e5e5e5; color: #222; }
+    tbody tr:nth-child(even) { background: #fafafa; }
+    .bartrack { background: #e5e5e5; border-radius: 0; height: 9px; }
+    .barfill { background: #d94037; border-radius: 0; }
+    .barfill.gold { background: #8b8b8b; }
+    .barrow { border-bottom-color: #e5e5e5; }
+    .stat, .game-panel, .recommendation { border-radius: 0; background: #fff; }
+    .stat { border: 1px solid #ddd; }
+    .recommendation { border-top: 3px solid #d94037; }
+    .recommendation:first-child { border-top-color: #222; }
+    .sorthead { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 0; background: transparent; color: #222; font-size: 11px; font-weight: 800; text-align: left; padding: 2px 0; white-space: nowrap; }
+    .sorthead:hover { color: #b9322d; background: transparent; }
+    .sorthead:focus-visible { outline: 2px solid #d94037; }
+    .sort-arrow { color: #a33; font-size: 9px; }
+    .table-heading { margin-top: 30px; padding-top: 15px; border-top: 2px solid #222; }
+    .table-hint { font-size: 12px; color: #666; margin: -2px 0 10px; }
+    .summary-table th, .summary-table td { padding: 10px 8px; }
+    .summary-table td:not(:first-child) { text-align: right; }
+    .summary-table th:not(:first-child) .sorthead { justify-content: flex-end; width: 100%; }
+    .profile-button { color: #a6322c; background: transparent; border: 0; text-decoration: underline; font-size: 11px; padding: 2px 0; }
+    .profile-button:hover { color: #7d211d; background: transparent; }
+    @media(max-width:760px) {
+      nav { gap: 6px; }
+      nav button { flex: 1 1 40%; border-bottom: 2px solid transparent; padding: 10px 6px; }
+      .panel { padding: 13px 0; }
+      .summary-table table, .summary-table thead, .summary-table tbody, .summary-table tr, .summary-table th, .summary-table td { display: revert; }
+      .summary-table { overflow-x: auto; }
+      .summary-table table { min-width: 590px; }
+    }
+    .methodology { max-width: 900px; }
+    .methodology p { max-width: 75ch; line-height: 1.65; }
+    .methodology h3 { margin-top: 28px; border-top: 1px solid #ddd; padding-top: 14px; }
+    .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #a33; }
+    .formula { padding: 18px 20px; border-left: 4px solid #d94037; background: #f5f5f5; font-size: 15px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+    .method-note { padding: 17px 20px; background: #f8f3eb; border-top: 2px solid #9c7948; line-height: 1.6; margin-top: 24px; }
+    .recommendation p { line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -165,6 +223,7 @@
     <button data-tab="summary" class="active">Team Summary</button>
     <button data-tab="players">Players</button>
     <button data-tab="matchups">Matchup Analyzer</button>
+    <button data-tab="methodology">How It Works</button>
     <button data-tab="import">Data Import</button>
   </nav>
 </header>
@@ -182,6 +241,9 @@
       <h3 id="barTitle" >Player Win Percentages</h3>
       
       <div id="summaryBars" class="bars"></div>
+      <h3 class="table-heading">Player Statistics</h3>
+      <p class="table-hint">Select a column heading to sort. Select again to reverse the order.</p>
+      <div class="tablewrap summary-table" id="summaryTable"></div>
     </div>
   </section>
   <section id="players" class="page hidden">
@@ -211,6 +273,30 @@
         <div class="step"><span class="stepnum">3</span><div class="stepcontent"><h3>Current Score</h3><div class="score-inputs"><label>BPOW Points <input type="number" id="scoreOur" min="0" max="100" value="0"></label><label>Opponent Points <input type="number" id="scoreTheir" min="0" max="100" value="0"></label></div><p class="muted small">Enter the current score. It provides context; recommendations maximize expected remaining match points.</p></div></div>
         <div class="step"><span class="stepnum">4</span><div class="stepcontent"><h3>Choose Your Move</h3><div class="action-grid"><button class="primary" id="blindRecommend">Generate Best BPOW Put-Up</button><div class="counter-box"><label>Opponent Put Up <select id="putUp"></select></label><button id="counterRecommend">Generate Top 3 Counter-Throws</button></div></div><p id="plannerNotice" class="muted small"></p><div id="recommendations" class="recommendations"></div></div></div>
       </div>
+    </div>
+  </section>
+  <section id="methodology" class="page hidden">
+    <div class="panel methodology">
+      <p class="eyebrow">MATCHUP MODEL / METHODOLOGY</p>
+      <h2>How the Matchup Recommendations Work</h2>
+      <p>The tool uses completed APA match results to estimate the match points each available BPOW player might earn. It combines performance against an opponent's skill level with direct head-to-head results, then considers how the selection affects possible remaining pairings.</p>
+      <h3>1. Historical Match Points</h3>
+      <p>Each completed match contributes the player's actual match points, not their win/loss result, racks won, or ball points. The model uses 8-ball match points on a 0–3 scale and 9-ball match points on a 0–20 scale.</p>
+      <h3>2. Expected Points Against an Opponent</h3>
+      <p>For each candidate and opposing player, the current calculation is:</p>
+      <div class="formula">Expected points = (4 × baseline + same-SL points + 2 × head-to-head points) ÷ (4 + same-SL matches + 2 × head-to-head matches)</div>
+      <p>The baseline is <strong>1.5 points for 8-ball</strong> or <strong>10 points for 9-ball</strong>. Four baseline observations keep small samples from dominating. Each match against the opponent's skill level counts once; each direct head-to-head match counts twice. A head-to-head match can also be included in the same-skill-level group.</p>
+      <p>For example, an 8-ball player with four same-skill-level matches totaling 8 points and one direct match worth 3 points receives (4 × 1.5 + 8 + 2 × 3) ÷ (4 + 4 + 2) = <strong>2.00 expected match points</strong>.</p>
+      <h3>3. Best Blind Put-Up</h3>
+      <p>When the opponent has not put up a player, the model calculates each BPOW player's expected points against every remaining available opponent and takes the arithmetic average. It then adds a limited estimate of the best possible future pairings. This treats the remaining opponents equally; it does not model the opposing captain's actual selection strategy.</p>
+      <h3>4. Best Counter-Throw</h3>
+      <p>When the opponent has already put up a player, the model calculates expected points against that specific player. It then adds the best remaining pairing estimate after removing the selected players from the available slots.</p>
+      <h3>5. Future Matchups and the 23-Rule</h3>
+      <p>The current look-ahead searches combinations of up to eight available slots per team, up to four additional matches. It excludes pairings whose cumulative skill levels exceed 23 within the modeled sequence. A designated double-play player contributes a second slot, and their skill level counts again for that appearance.</p>
+      <div class="method-note"><strong>Important limitation:</strong> The current planner is an experimental decision aid, not a fully validated five-match optimizer. It does not account for skill levels already used earlier in the night, opponent strategy, attendance probabilities, or every APA eligibility condition. The current-score fields are contextual and do not change the ranking. Do not interpret the estimates as calibrated win probabilities.</div>
+      <h3>6. Ranking the Top Three</h3>
+      <p>The ranking score is <strong>immediate expected match points + estimated future match points</strong>. The three available BPOW players with the highest scores appear in order. The visible expected-points number refers to the immediate matchup, not the entire projected night.</p>
+      <p class="small muted">These formulas describe the current implementation, so you can evaluate its assumptions before using recommendations during league night.</p>
     </div>
   </section>
   <section id="import" class="page hidden">
@@ -301,6 +387,19 @@ function latestSession(game) {
   return rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]?.session||'';
 }
 function profileButton(id) { return `<button class="profile-button" data-profile="${esc(id)}">View Profile</button>`; }
+const sortState={summary:{field:'name',dir:1},players:{field:'name',dir:1}};
+function compareRows(a,b,field,dir){
+  const x=a[field],y=b[field];
+  const missing=v=>v==null||Number.isNaN(v);
+  if(missing(x)&&!missing(y))return 1;
+  if(missing(y)&&!missing(x))return -1;
+  if(typeof x==='number'&&typeof y==='number')return (x-y)*dir;
+  return String(x??'').localeCompare(String(y??''),undefined,{numeric:true,sensitivity:'base'})*dir;
+}
+function sortHeader(label,field,scope){
+  const state=sortState[scope],active=state.field===field;
+  return `<button type="button" class="sorthead" data-sort-scope="${scope}" data-sort="${field}" aria-label="Sort by ${esc(label)}">${esc(label)}<span class="sort-arrow">${active?(state.dir===1?'▲':'▼'):'↕'}</span></button>`;
+}
 function renderSummary() {
   const game=$('summaryFormat').value, period=$('summaryPeriod').value, session=latestSession(game), metric=$('barMetric').value;
   const allowed=game==='EIGHT'?['win','matchpoints','rackwin']:['win','matchpoints','ballpoints'];
@@ -322,19 +421,44 @@ function renderSummary() {
     return metric==='win'?x.winPct:metric==='rackwin'?x.rackPct:metric==='matchpoints'?(game==='EIGHT'?x.eightPoints:x.nineMatch)/x.matches:x.ninePoints/x.matches;
   };
   const bar=(v,gold)=>`<div class="bartrack"><div class="barfill ${gold?'gold':''}" style="width:${v==null?0:Math.min(100,100*v/max)}%"></div></div>`;
-  $('summaryBars').innerHTML=members.length?members.map(p=>{
-    const life=value(rowsFor(p.id,game)),now=value(rowsFor(p.id,game).filter(r=>r.session===session));
-    const show=v=>v==null?'—':fixed(v,metric==='win'||metric==='rackwin'?1:2)+(metric==='win'||metric==='rackwin'?'%':'');
-    return `<div class="barrow"><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div><div class="barcell">Current Session <b>${show(now)}</b>${bar(now,false)}</div><div class="barcell">Lifetime <b>${show(life)}</b>${bar(life,true)}</div></div>`;
-  }).join(''):'<p class="empty">No players for this selection.</p>';
+  const summaryRows=members.map(p=>{
+    const lifeRows=rowsFor(p.id,game),currentRows=lifeRows.filter(r=>r.session===session);
+    const activeRows=period==='all'?lifeRows:currentRows;
+    const stat=stats(activeRows);
+    return {id:p.id,name:p.name,life:value(lifeRows),now:value(currentRows),
+      matches:stat.matches,wins:stat.wins,losses:stat.losses,winPct:stat.winPct,
+      avgPoints:stat.matches?(game==='EIGHT'?stat.eightPoints:stat.nineMatch)/stat.matches:null,
+      secondary:game==='EIGHT'?stat.rackPct:(stat.matches?stat.ninePoints/stat.matches:null)};
+  });
+  const state=sortState.summary;
+  summaryRows.sort((a,b)=>compareRows(a,b,state.field,state.dir)||a.name.localeCompare(b.name));
+  const show=v=>v==null?'—':fixed(v,metric==='win'||metric==='rackwin'?1:2)+(metric==='win'||metric==='rackwin'?'%':'');
+  $('summaryBars').innerHTML=summaryRows.length?summaryRows.map(p=>
+    `<div class="barrow"><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div>`+
+    `<div class="barcell">Current Session <b>${show(p.now)}</b>${bar(p.now,false)}</div>`+
+    `<div class="barcell">Lifetime <b>${show(p.life)}</b>${bar(p.life,true)}</div></div>`
+  ).join(''):'<p class="empty">No players for this selection.</p>';
+  const heads=[['Player','name'],['Matches','matches'],['W','wins'],['L','losses'],['Win %','winPct'],['Avg. Pts','avgPoints'],
+    [game==='EIGHT'?'Rack Win %':'Ball Pts/Match','secondary']];
+  const formatPercent=v=>v==null?'—':fixed(v,1)+'%';
+  $('summaryTable').innerHTML=`<table><thead><tr>${heads.map(([label,field])=>`<th>${sortHeader(label,field,'summary')}</th>`).join('')}</tr></thead><tbody>`+
+    summaryRows.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div></td>`+
+      `<td>${p.matches}</td><td>${p.wins}</td><td>${p.losses}</td><td>${formatPercent(p.winPct)}</td>`+
+      `<td>${p.avgPoints==null?'—':fixed(p.avgPoints,2)}</td><td>${p.secondary==null?'—':game==='EIGHT'?formatPercent(p.secondary):fixed(p.secondary,1)}</td></tr>`).join('')+
+    '</tbody></table>';
 }
 function recordLabel(id,game) { const s=stats(rowsFor(id,game));return s.matches?`${s.wins}-${s.losses} (${fixed(s.winPct)}%)`:'—'; }
 function renderDirectory() {
   const q=$('playerSearch').value.toLowerCase(),game=$('directoryFormat').value;
-  const list=players().filter(p=>p.name?.toLowerCase().includes(q)&&(game==='all'||rowsFor(p.id,game).length));
-  $('directory').innerHTML=table(['Player','8-ball (W-L)','9-ball (W-L)'],list.map(p=>[
-    `<div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div>`,esc(recordLabel(p.id,'EIGHT')),esc(recordLabel(p.id,'NINE'))
-  ]),true);
+  const list=players().filter(p=>p.name?.toLowerCase().includes(q)&&(game==='all'||rowsFor(p.id,game).length))
+    .map(p=>{const a=stats(rowsFor(p.id,'EIGHT')),b=stats(rowsFor(p.id,'NINE'));return {...p,eightWins:a.wins,eightLosses:a.losses,nineWins:b.wins,nineLosses:b.losses};});
+  const state=sortState.players;
+  list.sort((a,b)=>compareRows(a,b,state.field,state.dir)||a.name.localeCompare(b.name));
+  $('directory').innerHTML=`<table><thead><tr><th>${sortHeader('Player','name','players')}</th>`+
+    `<th>${sortHeader('8-Ball W','eightWins','players')}</th><th>${sortHeader('8-Ball L','eightLosses','players')}</th>`+
+    `<th>${sortHeader('9-Ball W','nineWins','players')}</th><th>${sortHeader('9-Ball L','nineLosses','players')}</th></tr></thead><tbody>`+
+    list.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div></td>`+
+      `<td>${p.eightWins}</td><td>${p.eightLosses}</td><td>${p.nineWins}</td><td>${p.nineLosses}</td></tr>`).join('')+'</tbody></table>';
 }
 function filteredProfileRows(game) {
   const session=$('profileSession').value,sl=$('profileSL').value,opponent=$('profileOpponent').value;
@@ -524,9 +648,27 @@ function rankFor(target) {
 }
 function showRecommendations(mode) {
   const target=mode==='counter'?teamRoster(planner.opponent).find(p=>p.id===$('putUp').value):null;
-  if(mode==='counter'&&!target)return $('recommendations').innerHTML='<p class="muted">Choose an opposing player first.</p>';
+  if(mode==='counter'&&!target){
+    $('recommendations').innerHTML='<p class="muted">Choose an opposing player first.</p>';
+    return;
+  }
   const ranked=rankFor(target);
-  $('recommendations').innerHTML=ranked.length?ranked.map((x,i)=>`<article class="recommendation"><span class="small">${i===0?'BEST OPTION':'OPTION '+(i+1)}</span><strong>${esc(x.a.name)}</strong><p>SL ${x.a.sl} · ${fixed(x.immediate.expected,2)} Expected Match Points</p><p class="small muted">${x.immediate.similar} Same-SL Results · ${x.immediate.direct} Direct Matchups</p></article>`).join(''):'<p class="muted">No recommendation available with the selected rosters. Check availability and skill levels.</p>';
+  $('recommendations').innerHTML=ranked.length?ranked.map((x,i)=>{
+    const points=fixed(x.immediate.expected,2);
+    const name=esc(x.a.name);
+    const opponent=target?`against ${esc(target.name)} (SL ${target.sl})`:'against the remaining opposing roster';
+    const same=x.immediate.similar;
+    const direct=x.immediate.direct;
+    const context=target
+      ? `The estimate uses ${same} recorded ${same===1?'match':'matches'} against SL ${target.sl} players and ${direct} direct ${direct===1?'meeting':'meetings'} with ${esc(target.name)}.`
+      : `The estimate averages matchups against the remaining opposing players, using ${same} same-skill-level records and up to ${direct} direct meetings for a single opponent.`;
+    return `<article class="recommendation">
+      <span class="small">${i===0?'BEST OPTION':'OPTION '+(i+1)}</span>
+      <strong>${name}</strong>
+      <p>${name} is projected to earn <b>${points} match points</b> ${opponent}.</p>
+      <p class="small muted">${context}</p>
+    </article>`;
+  }).join(''):'<p class="muted">No recommendation available with the selected rosters. Check availability and skill levels.</p>';
 }
 const rosterQuery = `query teamRoster($id:Int!){team(id:$id){id name number division{id type} roster{id displayName memberNumber matchesWon matchesPlayed member{id} ... on EightBallPlayer{skillLevel pa ppm} ... on NineBallPlayer{skillLevel pa ppm}}}}`;
 const scheduleQuery = `query teamSchedule($id:Int!){team(id:$id){id sessionPoints matches(unscheduled:true){id week type status isFinalized isScored isBye startTime home{id name} away{id name}}}}`;
@@ -601,6 +743,15 @@ async function fetchAPAData(){
 function wire() {
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
   $('summaryFormat').onchange=renderSummary;$('summaryPeriod').onchange=renderSummary;$('barMetric').onchange=renderSummary;$('includeFormer').onchange=renderSummary;
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-sort-scope][data-sort]');
+    if(!button)return;
+    const state=sortState[button.dataset.sortScope],field=button.dataset.sort;
+    state.dir=state.field===field?-state.dir:(field==='name'?1:-1);
+    state.field=field;
+    if(button.dataset.sortScope==='summary')renderSummary();else renderDirectory();
+  });
+  $('summaryTable').onclick=e=>{const b=e.target.closest('[data-profile]');if(b){showTab('players');openProfile(b.dataset.profile);}};
   $('summaryBars').onclick=e=>{const b=e.target.closest('[data-profile]');if(b){showTab('players');openProfile(b.dataset.profile);}};
   $('directory').onclick=e=>{const b=e.target.closest('[data-profile]');if(b)openProfile(b.dataset.profile);};
   $('playerSearch').oninput=renderDirectory;$('directoryFormat').onchange=renderDirectory;
