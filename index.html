@@ -505,6 +505,29 @@
         white-space: normal;
       }
     }
+
+    /* Actual fix: tiles() inserts a SECOND .metrics grid inside #summaryMetrics.
+       The inner grid, not the outer container, determines the tile widths. */
+    #summaryMetrics { display: block !important; width: 100%; }
+    #summaryMetrics > .metrics {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    #summaryMetrics > .metrics > .metric {
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+    @media (max-width: 760px) {
+      #summaryMetrics > .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+      #summaryMetrics > .metrics > .metric { padding: 10px !important; }
+      #summaryMetrics > .metrics > .metric strong { font-size: clamp(19px, 5vw, 26px) !important; white-space: nowrap !important; }
+      #summaryMetrics > .metrics > .metric span { font-size: 10px !important; }
+    }
   </style>
 </head>
 <body>
