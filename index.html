@@ -430,6 +430,52 @@
       .tablewrap th:first-child, .tablewrap td:first-child { width: 27% !important; }
       #directory th:first-child, #directory td:first-child { width: 29% !important; }
     }
+
+    /* Mobile table audit: preserve actual rows and columns, avoid cramped wraps. */
+    @media (max-width: 760px) {
+      html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+      main, .page, .panel, .stepcontent, .profile-columns, .game-panel { width: 100%; max-width: 100%; min-width: 0; }
+      .tablewrap, .directory-table, #summaryTable.summary-table {
+        width: 100%; max-width: 100%; overflow-x: auto !important; overflow-y: hidden;
+        -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+      }
+      .tablewrap table, .directory-table table, #summaryTable.summary-table table {
+        display: table !important; table-layout: auto !important; width: max-content !important;
+        min-width: 100% !important; max-width: none !important; border-collapse: collapse;
+      }
+      .tablewrap thead, .directory-table thead, #summaryTable.summary-table thead { display: table-header-group !important; }
+      .tablewrap tbody, .directory-table tbody, #summaryTable.summary-table tbody { display: table-row-group !important; }
+      .tablewrap tr, .directory-table tr, #summaryTable.summary-table tr {
+        display: table-row !important; width: auto !important; padding: 0 !important;
+        margin: 0 !important; border: 0 !important;
+      }
+      .tablewrap th, .tablewrap td, .directory-table th, .directory-table td,
+      #summaryTable.summary-table th, #summaryTable.summary-table td {
+        display: table-cell !important; width: auto !important; min-width: 0 !important;
+        padding: 9px 8px !important; font-size: 11px !important;
+        line-height: 1.35 !important; vertical-align: middle;
+        white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important;
+      }
+      .tablewrap th:first-child, .tablewrap td:first-child,
+      #directory th:first-child, #directory td:first-child { width: auto !important; }
+      .tablewrap td[data-label]::before, #summaryTable.summary-table td[data-label]::before { display: none !important; content: none !important; }
+      .tablewrap td:not(:first-child), #summaryTable.summary-table td:not(:first-child) { text-align: center !important; }
+      .tablewrap td:first-child, #summaryTable.summary-table td:first-child { text-align: left !important; }
+      .tablewrap .namecell { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 5px; }
+      .tablewrap .namecell strong { white-space: nowrap; }
+      .tablewrap .profile-button { font-size: 10px !important; white-space: nowrap !important; }
+      .tablewrap .sorthead { font-size: 10px !important; white-space: nowrap !important; }
+      .stattiles, .metrics, #summaryMetrics { min-width: 0; }
+      .stat, .metric { min-width: 0; overflow: hidden; }
+      .stat strong, .metric strong { overflow-wrap: anywhere; white-space: normal; }
+      .toolbar, .filterrow { max-width: 100%; }
+      .toolbar > *, .filterrow label { min-width: 0; max-width: 100%; }
+      input, select, textarea { max-width: 100%; }
+      #matchups .step { min-width: 0; }
+      #matchups .stepcontent { flex: 1 1 0; min-width: 0; }
+      #matchups .score-inputs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      #matchups .score-inputs input { width: 100%; min-width: 0; }
+    }
   </style>
 </head>
 <body>
