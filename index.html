@@ -213,6 +213,22 @@
     .formula { padding: 18px 20px; border-left: 4px solid #d94037; background: #f5f5f5; font-size: 15px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
     .method-note { padding: 17px 20px; background: #f8f3eb; border-top: 2px solid #9c7948; line-height: 1.6; margin-top: 24px; }
     .recommendation p { line-height: 1.5; }
+
+    /* Fixed tile sizing, including long percentages and point values. */
+    .metrics, #summaryMetrics, .stattiles { min-width: 0; width: 100%; }
+    #summaryMetrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .metric, .stat { min-width: 0; overflow: hidden; }
+    .metric strong, .stat strong { font-size: clamp(20px, 3vw, 32px); line-height: 1.15; overflow-wrap: anywhere; word-break: normal; }
+    #summaryMetrics .metric strong { font-size: clamp(25px, 3.5vw, 40px); }
+    .metric span, .stat span { overflow-wrap: anywhere; line-height: 1.4; }
+    .hot-setting { border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 14px 0; margin: 15px 0; }
+    .hot-setting label { display: flex; justify-content: space-between; font-weight: 700; }
+    .hot-setting input[type=range] { width: 100%; accent-color: #d94037; margin: 12px 0 3px; }
+    .github-help { border-top: 2px solid #222; margin: 20px 0; padding: 16px 0; }
+    .github-help summary { cursor: pointer; font-weight: 800; }
+    .github-help li { margin: 10px 0; line-height: 1.55; }
+    .github-help a { color: #a8322d; }
+    @media(max-width:640px) { #summaryMetrics { grid-template-columns: 1fr; } .metric strong { font-size: 25px; } }
   </style>
 </head>
 <body>
@@ -249,7 +265,7 @@
   <section id="players" class="page hidden">
     <div class="panel" id="directoryPanel">
       <h2>Players</h2>
-      <div class="toolbar"><input type="search" id="playerSearch" placeholder="Search players"><select id="directoryFormat"><option value="all">Both Games</option><option value="EIGHT">8-Ball</option><option value="NINE">9-Ball</option></select></div>
+      <div class="toolbar"><input type="search" id="playerSearch" placeholder="Search players"><select id="directoryFormat"><option value="all">Both Games</option><option value="EIGHT">8-Ball</option><option value="NINE">9-Ball</option></select><label class="toggle"><input type="checkbox" id="currentOnly" checked> Current Team Players Only</label></div>
       <div class="tablewrap directory-table" id="directory"></div>
     </div>
     <div class="panel hidden" id="profilePanel">
@@ -271,7 +287,7 @@
         <div class="step"><span class="stepnum">1</span><div class="stepcontent"><h3>Select Game</h3><div class="game-toggle" role="group" aria-label="Game"><button id="gameEight" class="active" aria-pressed="true">8-Ball</button><button id="gameNine" aria-pressed="false">9-Ball</button></div><p class="muted small">Our Team: <strong id="ourTeamName">Big Pitcher of Water</strong></p><label class="field">Opposing Team <select id="theirTeam"></select></label></div></div>
         <div class="step"><span class="stepnum">2</span><div class="stepcontent"><h3>Players Available / Remaining</h3><div class="two"><div><h4>BPOW</h4><div id="ourAvailable"></div></div><div><h4>Opponent</h4><div id="theirAvailable"></div></div></div><details class="optional"><summary>Double-Play Designations (Optional, Set Before the Night)</summary><div class="toolbar"><label>BPOW <select id="ourDouble"></select></label><label>Opponent <select id="theirDouble"></select></label></div></details></div></div>
         <div class="step"><span class="stepnum">3</span><div class="stepcontent"><h3>Current Score</h3><div class="score-inputs"><label>BPOW Points <input type="number" id="scoreOur" min="0" max="100" value="0"></label><label>Opponent Points <input type="number" id="scoreTheir" min="0" max="100" value="0"></label></div><p class="muted small">Enter the current score. It provides context; recommendations maximize expected remaining match points.</p></div></div>
-        <div class="step"><span class="stepnum">4</span><div class="stepcontent"><h3>Choose Your Move</h3><div class="action-grid"><button class="primary" id="blindRecommend">Generate Best BPOW Put-Up</button><div class="counter-box"><label>Opponent Put Up <select id="putUp"></select></label><button id="counterRecommend">Generate Top 3 Counter-Throws</button></div></div><p id="plannerNotice" class="muted small"></p><div id="recommendations" class="recommendations"></div></div></div>
+        <div class="step"><span class="stepnum">4</span><div class="stepcontent"><h3>Choose Your Move</h3><div class="hot-setting"><label for="recentWeight">Recent Form Weight <strong id="recentWeightValue">25%</strong></label><input type="range" id="recentWeight" min="0" max="50" step="5" value="25"><p class="small muted">Uses each player's last five completed matches to adjust expected points. Set to 0% for historical results only.</p></div><div class="action-grid"><button class="primary" id="blindRecommend">Generate Best BPOW Put-Up</button><div class="counter-box"><label>Opponent Put Up <select id="putUp"></select></label><button id="counterRecommend">Generate Top 3 Counter-Throws</button></div></div><p id="plannerNotice" class="muted small"></p><div id="recommendations" class="recommendations"></div></div></div>
       </div>
     </div>
   </section>
@@ -287,6 +303,11 @@
       <div class="formula">Expected points = (4 × baseline + same-SL points + 2 × head-to-head points) ÷ (4 + same-SL matches + 2 × head-to-head matches)</div>
       <p>The baseline is <strong>1.5 points for 8-ball</strong> or <strong>10 points for 9-ball</strong>. Four baseline observations keep small samples from dominating. Each match against the opponent's skill level counts once; each direct head-to-head match counts twice. A head-to-head match can also be included in the same-skill-level group.</p>
       <p>For example, an 8-ball player with four same-skill-level matches totaling 8 points and one direct match worth 3 points receives (4 × 1.5 + 8 + 2 × 3) ÷ (4 + 4 + 2) = <strong>2.00 expected match points</strong>.</p>
+      <h3>Recent Form: Hot or Cold</h3>
+      <p>For each player, the model looks at their last five completed matches in the selected game, ordered by match date. It compares their average match points in those games with their average across all imported matches in that game.</p>
+      <div class="formula">Recent-form adjustment = Recent-form weight × (Last-five average points − Career average points)</div>
+      <p>A positive difference means the player has earned more match points recently than usual (<strong>hot</strong>); a negative difference means they have earned fewer (<strong>cold</strong>). The default weight is 25%, adjustable from 0% to 50%. This is an exploratory adjustment, not a measured prediction of future improvement or decline.</p>
+      <p>Example: if a player's last-five average is 2.0 points and their career average is 1.4, a 25% weight adds 0.15 expected points. The adjusted estimate is capped at 0–3 for 8-ball and 0–20 for 9-ball.</p>
       <h3>3. Best Blind Put-Up</h3>
       <p>When the opponent has not put up a player, the model calculates each BPOW player's expected points against every remaining available opponent and takes the arithmetic average. It then adds a limited estimate of the best possible future pairings. This treats the remaining opponents equally; it does not model the opposing captain's actual selection strategy.</p>
       <h3>4. Best Counter-Throw</h3>
@@ -295,7 +316,7 @@
       <p>The current look-ahead searches combinations of up to eight available slots per team, up to four additional matches. It excludes pairings whose cumulative skill levels exceed 23 within the modeled sequence. A designated double-play player contributes a second slot, and their skill level counts again for that appearance.</p>
       <div class="method-note"><strong>Important limitation:</strong> The current planner is an experimental decision aid, not a fully validated five-match optimizer. It does not account for skill levels already used earlier in the night, opponent strategy, attendance probabilities, or every APA eligibility condition. The current-score fields are contextual and do not change the ranking. Do not interpret the estimates as calibrated win probabilities.</div>
       <h3>6. Ranking the Top Three</h3>
-      <p>The ranking score is <strong>immediate expected match points + estimated future match points</strong>. The three available BPOW players with the highest scores appear in order. The visible expected-points number refers to the immediate matchup, not the entire projected night.</p>
+      <p>The ranking score is <strong>recent-form-adjusted immediate expected match points + estimated future match points</strong>. The three available BPOW players with the highest scores appear in order. The visible expected-points number refers to the immediate matchup, not the entire projected night.</p>
       <p class="small muted">These formulas describe the current implementation, so you can evaluate its assumptions before using recommendations during league night.</p>
     </div>
   </section>
@@ -310,9 +331,9 @@
       <div class="panel">
         <h2>APA Data Collector</h2>
         <p class="muted small">Retrieve team rosters, schedules and completed match results from APA GraphQL. The collector runs in your browser. Your authorization value is never saved.</p>
-        <div class="toolbar"><button id="collectorLock">Lock</button><button id="collectorRefresh" class="primary">Fetch Data</button><button id="collectorDownload">Download Website JSON</button></div>
+        <div class="toolbar"><button id="collectorLock">Lock</button><button id="collectorRefresh" class="primary">Fetch Data</button><button id="collectorDownload" disabled>Download Website JSON</button></div>
         <div class="collector-fields">
-          <label>Team IDs (one per line or comma-separated)<textarea id="collectorIds" rows="9">13098130
+          <label>BPOW Team IDs (opposing teams discovered automatically)<textarea id="collectorIds" rows="9">13098130
 13006827
 12897282
 12829175
@@ -324,8 +345,18 @@
 12783064</textarea></label>
           <label>APA Authorization Header Value<input type="password" id="collectorAuth" autocomplete="off" placeholder="Your current APA authorization value"><small>Do not share or commit this value. It is used only for the APA request.</small></label>
         </div>
-        <p id="collectorStatus" class="callout">Ready to fetch. Upload the exported players.json to the repository's data folder to update the public website.</p>
-        <div id="collectorCounts" class="metrics"></div>
+        <p id="collectorStatus" class="callout">Ready. This collection will discover every team BPOW faced in each selected session, then retrieve those teams' full schedules and match results. It may take several minutes.</p>
+        <details class="github-help"><summary>How to Update the Website Data on GitHub</summary>
+          <ol><li>Sign in to the APA league website and open this Data Import tab.</li>
+          <li>Enter your current APA authorization value, then click <strong>Fetch Data</strong>.</li>
+          <li>When the fetch finishes, click <strong>Download Website JSON</strong>. The file should be named <code>players.json</code>.</li>
+          <li>Open your <a href="https://github.com/bdengel2/APA-BPOW" target="_blank" rel="noopener noreferrer">APA-BPOW GitHub repository</a>.</li>
+          <li>Open the <strong>data</strong> folder and select <strong>players.json</strong>.</li>
+          <li>Click the pencil icon to edit, or use <strong>Add file → Upload files</strong> within the data folder to replace the file. If uploading, ensure there is only one <code>players.json</code>.</li>
+          <li>Commit the changes to the <strong>main</strong> branch.</li>
+          <li>Open the published website in a private browser window and confirm the new statistics appear.</li></ol>
+          <p class="small muted">Never commit your APA authorization token. The JSON is publicly accessible through GitHub Pages. If your export omits earlier sessions, merge it with the existing historical data before replacing the shared file.</p>
+        </details><div id="collectorCounts" class="metrics"></div>
         <div class="tablewrap" id="collectorTable"></div>
       </div>
     </div>
@@ -388,6 +419,7 @@ function latestSession(game) {
 }
 function profileButton(id) { return `<button class="profile-button" data-profile="${esc(id)}">View Profile</button>`; }
 const sortState={summary:{field:'name',dir:1},players:{field:'name',dir:1}};
+let directorySortTouched=false;
 function compareRows(a,b,field,dir){
   const x=a[field],y=b[field];
   const missing=v=>v==null||Number.isNaN(v);
@@ -450,15 +482,16 @@ function renderSummary() {
 function recordLabel(id,game) { const s=stats(rowsFor(id,game));return s.matches?`${s.wins}-${s.losses} (${fixed(s.winPct)}%)`:'—'; }
 function renderDirectory() {
   const q=$('playerSearch').value.toLowerCase(),game=$('directoryFormat').value;
-  const list=players().filter(p=>p.name?.toLowerCase().includes(q)&&(game==='all'||rowsFor(p.id,game).length))
-    .map(p=>{const a=stats(rowsFor(p.id,'EIGHT')),b=stats(rowsFor(p.id,'NINE'));return {...p,eightWins:a.wins,eightLosses:a.losses,nineWins:b.wins,nineLosses:b.losses};});
+  const current=new Set([...currentKeys('EIGHT'),...currentKeys('NINE')]);
+  const list=players().filter(p=>p.name?.toLowerCase().includes(q)&&(game==='all'||rowsFor(p.id,game).length)&&(!$('currentOnly').checked||current.has(p.id)))
+    .map(p=>{const a=stats(rowsFor(p.id,'EIGHT')),b=stats(rowsFor(p.id,'NINE'));const last=[...rowsFor(p.id)].sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0];return {...p,current:current.has(p.id),skill:last?.playerSL||'—',eightWins:a.wins,eightLosses:a.losses,nineWins:b.wins,nineLosses:b.losses};});
   const state=sortState.players;
-  list.sort((a,b)=>compareRows(a,b,state.field,state.dir)||a.name.localeCompare(b.name));
+  list.sort((a,b)=>Number(b.current)-Number(a.current)||compareRows(a,b,state.field,state.dir)||a.name.localeCompare(b.name));
   $('directory').innerHTML=`<table><thead><tr><th>${sortHeader('Player','name','players')}</th>`+
     `<th>${sortHeader('8-Ball W','eightWins','players')}</th><th>${sortHeader('8-Ball L','eightLosses','players')}</th>`+
-    `<th>${sortHeader('9-Ball W','nineWins','players')}</th><th>${sortHeader('9-Ball L','nineLosses','players')}</th></tr></thead><tbody>`+
+    `<th>${sortHeader('9-Ball W','nineWins','players')}</th><th>${sortHeader('9-Ball L','nineLosses','players')}</th><th>${sortHeader('Skill Level','skill','players')}</th></tr></thead><tbody>`+
     list.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div></td>`+
-      `<td>${p.eightWins}</td><td>${p.eightLosses}</td><td>${p.nineWins}</td><td>${p.nineLosses}</td></tr>`).join('')+'</tbody></table>';
+      `<td>${p.eightWins}</td><td>${p.eightLosses}</td><td>${p.nineWins}</td><td>${p.nineLosses}</td><td>${esc(p.skill)}</td></tr>`).join('')+'</tbody></table>';
 }
 function filteredProfileRows(game) {
   const session=$('profileSession').value,sl=$('profileSL').value,opponent=$('profileOpponent').value;
@@ -534,7 +567,8 @@ function merge(data) {
   for(const r of data.records) {const k=String(r.matchId);if(!updates.has(k))updates.set(k,[]);updates.get(k).push(r);}
   for(const [id,rows] of updates)matches.set(id,rows);
   db={schemaVersion:2,teams:[...teams.values()],records:[...matches.values()].flat()};
-  localStorage.setItem(STORAGE,JSON.stringify(db));
+  try { localStorage.setItem(STORAGE,JSON.stringify(db)); }
+  catch(error) { console.warn('Browser storage is full; database remains available for download in this tab.',error); }
   return updates.size;
 }
 function render() {renderSummary();renderDirectory();if(selectedPlayer)renderProfile();refreshPlanner();}
@@ -598,6 +632,23 @@ function evidence(a,b) {
   const expected=(prior*4+s.reduce((v,r)=>v+pts(r),0)+2*d.reduce((v,r)=>v+pts(r),0))/(4+s.length+2*d.length);
   return {expected,direct:d.length,similar:s.length};
 }
+function recentForm(playerId) {
+  const matches=rowsFor(playerId,planner.game)
+    .filter(r=>r.date && (planner.game==='EIGHT'?r.eightPoints!=null:(r.nineMatchPoints??r.points)!=null))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(!matches.length)return {difference:0,count:0};
+  const points=r=>Number(planner.game==='EIGHT'?r.eightPoints:(r.nineMatchPoints??r.points));
+  const mean=rows=>rows.reduce((sum,r)=>sum+points(r),0)/rows.length;
+  const last=matches.slice(0,5);
+  return {difference:mean(last)-mean(matches),count:last.length};
+}
+function adjustedEvidence(a,b) {
+  const raw=evidence(a,b);
+  const form=recentForm(a.id);
+  const weight=Number($('recentWeight').value)/100;
+  const ceiling=planner.game==='EIGHT'?3:20;
+  return {...raw,expected:Math.max(0,Math.min(ceiling,raw.expected+weight*form.difference)),form};
+}
 function futureValue(us,them,ourSL,theirSL,depth) {
   if(depth===0)return 0;
   if(us.length<depth||them.length<depth)return -Infinity;
@@ -611,7 +662,7 @@ function futureValue(us,them,ourSL,theirSL,depth) {
     let best=walk(i+1,mask,used,x,y);
     for(let j=0;j<b.length;j++)if(!(mask&(1<<j))&&x+a[i].sl+ourSL<=23&&y+b[j].sl+theirSL<=23){
       const next=walk(i+1,mask|(1<<j),used+1,x+a[i].sl,y+b[j].sl);
-      if(Number.isFinite(next))best=Math.max(best,evidence(a[i],b[j]).expected+next);
+      if(Number.isFinite(next))best=Math.max(best,adjustedEvidence(a[i],b[j]).expected+next);
     }
     memo.set(k,best);return best;
   }
@@ -632,12 +683,12 @@ function rankFor(target) {
   for(const a of ours){
     if(!a.sl||a.sl>23)continue;
     let immediate,remainingScore;
-    if(target){immediate=evidence(a,target);remainingScore=futureValue(slots('our',a.id),slots('their',target.id),a.sl,target.sl,remaining);}
+    if(target){immediate=adjustedEvidence(a,target);remainingScore=futureValue(slots('our',a.id),slots('their',target.id),a.sl,target.sl,remaining);}
     else {
       const all=theirs.filter(t=>t.sl);
       if(!all.length)continue;
-      const estimates=all.map(b=>evidence(a,b));
-      immediate={expected:estimates.reduce((v,e)=>v+e.expected,0)/estimates.length,direct:Math.max(...estimates.map(e=>e.direct)),similar:estimates.reduce((v,e)=>v+e.similar,0)};
+      const estimates=all.map(b=>adjustedEvidence(a,b));
+      immediate={expected:estimates.reduce((v,e)=>v+e.expected,0)/estimates.length,direct:Math.max(...estimates.map(e=>e.direct)),similar:estimates.reduce((v,e)=>v+e.similar,0),form:recentForm(a.id)};
       remainingScore=all.reduce((v,b)=>{const f=futureValue(slots('our',a.id),slots('their',b.id),a.sl,b.sl,remaining);return v+(Number.isFinite(f)?f:0);},0)/all.length;
     }
     if(!Number.isFinite(remainingScore))continue;
@@ -662,11 +713,14 @@ function showRecommendations(mode) {
     const context=target
       ? `The estimate uses ${same} recorded ${same===1?'match':'matches'} against SL ${target.sl} players and ${direct} direct ${direct===1?'meeting':'meetings'} with ${esc(target.name)}.`
       : `The estimate averages matchups against the remaining opposing players, using ${same} same-skill-level records and up to ${direct} direct meetings for a single opponent.`;
+    const form=x.immediate.form||recentForm(x.a.id);
+    const hot=form.difference>0.05?'hot':form.difference< -0.05?'cold':'steady';
+    const recentText=form.count?`Recent form is ${hot} across ${form.count} ${form.count===1?'match':'matches'}.`:'No recent match data is available.';
     return `<article class="recommendation">
       <span class="small">${i===0?'BEST OPTION':'OPTION '+(i+1)}</span>
       <strong>${name}</strong>
       <p>${name} is projected to earn <b>${points} match points</b> ${opponent}.</p>
-      <p class="small muted">${context}</p>
+      <p class="small muted">${context} ${recentText}</p>
     </article>`;
   }).join(''):'<p class="muted">No recommendation available with the selected rosters. Check availability and skill levels.</p>';
 }
@@ -709,36 +763,99 @@ function downloadJSON(name,data){
   const url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-async function fetchAPAData(){
-  const auth=$('collectorAuth').value.trim(),ids=[...new Set(($('collectorIds').value.match(/\d+/g)||[]).map(Number))];
-  if(!auth||!ids.length){$('collectorStatus').textContent='Enter team IDs and a current APA authorization value.';return;}
+async function fetchAPAData() {
+  const auth=$('collectorAuth').value.trim();
+  const seedIds=[...new Set(($('collectorIds').value.match(/\d+/g)||[]).map(Number))];
+  const status=$('collectorStatus');
+  if(!auth||!seedIds.length){status.textContent='Enter BPOW team IDs and a current APA authorization value.';return;}
   $('collectorRefresh').disabled=true;
-  try{
-    const teams=[],matchIds=new Set();
-    for(const [i,id] of ids.entries()){
-      $('collectorStatus').textContent=`Loading team ${i+1} of ${ids.length}: ${id}`;
-      const [roster,schedule]=await Promise.all([apaQuery('teamRoster',id,rosterQuery,auth),apaQuery('teamSchedule',id,scheduleQuery,auth)]);
-      if(!roster?.team||!schedule?.team)throw Error('No team data for '+id);
-      const t=roster.team;
-      teams.push({id:t.id,name:t.name,division:t.division?.id,format:t.division?.type,rosterMembers:(t.roster||[]).map(x=>String(x.member?.id||x.id))});
-      for(const m of schedule.team.matches||[]){
-        if(m.id&&m.isFinalized&&m.isScored&&!m.isBye)matchIds.add(m.id);
-        for(const side of [m.home,m.away])if(side?.id&&!teams.some(x=>String(x.id)===String(side.id)))teams.push({id:side.id,name:side.name,division:t.division?.id,format:m.type});
+  $('collectorDownload').disabled=true;
+  const teams=new Map(),matchIds=new Set(),seenSchedules=new Set(),failures=[];
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const updateTeam=(id,fields)=>{
+    const k=String(id);
+    teams.set(k,{...(teams.get(k)||{id:Number(id)}),...fields});
+  };
+  async function loadTeam(id,root=false) {
+    const k=String(id);
+    if(seenSchedules.has(k))return;
+    seenSchedules.add(k);
+    const [roster,schedule]=await Promise.all([
+      apaQuery('teamRoster',Number(id),rosterQuery,auth),
+      apaQuery('teamSchedule',Number(id),scheduleQuery,auth)
+    ]);
+    if(!roster?.team||!schedule?.team)throw Error('No team roster or schedule returned for team '+id);
+    const t=roster.team;
+    updateTeam(id,{
+      id:Number(id),name:t.name,division:t.division?.id,format:t.division?.type,
+      rosterMembers:(t.roster||[]).map(x=>String(x.member?.id||x.id)),
+      isBPOWSeed:root
+    });
+    for(const m of schedule.team.matches||[]){
+      if(m.id&&m.isFinalized&&m.isScored&&!m.isBye)matchIds.add(Number(m.id));
+      for(const side of [m.home,m.away]){
+        if(!side?.id)continue;
+        updateTeam(side.id,{id:Number(side.id),name:side.name,division:t.division?.id,format:m.type||t.division?.type});
       }
     }
-    const records=[];let failures=0;
-    for(const [i,id] of [...matchIds].entries()){
-      $('collectorStatus').textContent=`Loading match ${i+1} of ${matchIds.size}: ${id}`;
-      try{records.push(...extractMatch((await apaQuery('MatchPage',id,matchQuery,auth))?.match));}
-      catch(err){if(/expired|forbidden|unauthor/i.test(err.message))throw err;failures++;}
-      await new Promise(resolve=>setTimeout(resolve,120));
+    await pause(120);
+  }
+  try {
+    // Phase 1: Discover the entire set of opponents from the ten BPOW schedules.
+    for(let i=0;i<seedIds.length;i++){
+      status.textContent=`Phase 1/3: Discovering BPOW divisions (${i+1}/${seedIds.length}) · Team ${seedIds[i]}`;
+      await loadTeam(seedIds[i],true);
     }
-    merge({teams,records});render();
-    $('collectorStatus').textContent=`Retrieved ${matchIds.size} team matches and ${records.length} player records. ${failures} match requests failed. Download Website JSON and commit it as data/players.json to publish.`;
-    $('collectorCounts').innerHTML=tiles([['Team Records',teams.length],['Matches',matchIds.size],['Player Records',records.length]]);
-    $('collectorTable').innerHTML=table(['Team','Division','Game'],teams.map(t=>[esc(t.name),esc(t.division),esc(t.format)]));
-  }catch(err){$('collectorStatus').textContent='Collection stopped: '+err.message+' (Check APA login, authorization and browser CORS settings.)';}
-  finally{$('collectorRefresh').disabled=false;}
+    const discovered=[...teams.keys()].filter(id=>!seenSchedules.has(id));
+    // Phase 2: Every discovered opponent's complete session schedule, not just its BPOW matchup.
+    for(let i=0;i<discovered.length;i++){
+      const id=discovered[i];
+      status.textContent=`Phase 2/3: Loading all division teams (${i+1}/${discovered.length}) · Team ${id}`;
+      try { await loadTeam(id,false); }
+      catch(error){
+        if(/expired|forbidden|unauthor/i.test(error.message))throw error;
+        failures.push('Team '+id+': '+error.message);
+      }
+    }
+    const ids=[...matchIds],records=[];
+    // Phase 3: Fetch each finalized match once, with BOTH teams' individual results.
+    for(let i=0;i<ids.length;i++){
+      const id=ids[i];
+      status.textContent=`Phase 3/3: Retrieving match results (${i+1}/${ids.length}) · Match ${id}`;
+      try {
+        const match=(await apaQuery('MatchPage',id,matchQuery,auth))?.match;
+        if(!match||!match.isFinalized)throw Error('Finalized match details unavailable');
+        const extracted=extractMatch(match);
+        if(!extracted.length)throw Error('No individual scores returned');
+        records.push(...extracted);
+      }catch(error){
+        if(/expired|forbidden|unauthor/i.test(error.message))throw error;
+        failures.push('Match '+id+': '+error.message);
+      }
+      await pause(130);
+    }
+    if(failures.length){
+      // Never silently publish a partial replacement as a complete database.
+      status.textContent=`Collection incomplete: ${failures.length} requests failed. Existing website data has NOT been replaced. First failures: ${failures.slice(0,6).join(' | ')}. Retry after checking APA access.`;
+      return;
+    }
+    if(!records.length)throw Error('No completed individual match results were returned. Nothing was imported.');
+    // Preserve previously imported historical matches while updating fetched IDs.
+    merge({teams:[...teams.values()],records});
+    render();
+    $('collectorDownload').disabled=false;
+    status.textContent=`Complete: ${seedIds.length} BPOW seed teams; ${teams.size} total division teams; ${ids.length} finalized team matches; ${records.length} individual player records. Download Website JSON, then replace data/players.json in GitHub.`;
+    $('collectorCounts').innerHTML=tiles([
+      ['Teams in Database',teams.size],['Finalized Team Matches',ids.length],['Individual Results',records.length]
+    ]);
+    $('collectorTable').innerHTML=table(['Team','Division','Game'],[...teams.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(t=>[
+      esc(t.name),esc(t.division),esc(t.format)
+    ]));
+  }catch(error){
+    status.textContent='Collection stopped: '+error.message+'. Existing website data remains unchanged. Refresh your APA login if the token expired.';
+  }finally{
+    $('collectorRefresh').disabled=false;
+  }
 }
 function wire() {
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -749,11 +866,13 @@ function wire() {
     const state=sortState[button.dataset.sortScope],field=button.dataset.sort;
     state.dir=state.field===field?-state.dir:(field==='name'?1:-1);
     state.field=field;
+    if(button.dataset.sortScope==='players')directorySortTouched=true;
     if(button.dataset.sortScope==='summary')renderSummary();else renderDirectory();
   });
   $('summaryTable').onclick=e=>{const b=e.target.closest('[data-profile]');if(b){showTab('players');openProfile(b.dataset.profile);}};
   $('summaryBars').onclick=e=>{const b=e.target.closest('[data-profile]');if(b){showTab('players');openProfile(b.dataset.profile);}};
   $('directory').onclick=e=>{const b=e.target.closest('[data-profile]');if(b)openProfile(b.dataset.profile);};
+  $('currentOnly').onchange=renderDirectory;
   $('playerSearch').oninput=renderDirectory;$('directoryFormat').onchange=renderDirectory;
   $('backPlayers').onclick=()=>{selectedPlayer=null;$('profilePanel').classList.add('hidden');$('directoryPanel').classList.remove('hidden');};
   $('profileSession').onchange=()=>{updateProfileOptions();renderProfile();};
@@ -779,6 +898,7 @@ function wire() {
     $(side+'Available').onchange=e=>{if(e.target.type!=='checkbox')return;const set=planner[side+'Available'];e.target.checked?set.add(e.target.value):set.delete(e.target.value);refreshPlanner();};
     $(side+'Double').onchange=e=>{planner[side+'Double']=e.target.value;};
   }
+  $('recentWeight').oninput=()=>{$('recentWeightValue').textContent=$('recentWeight').value+'%';};
   $('blindRecommend').onclick=()=>showRecommendations('blind');
   $('counterRecommend').onclick=()=>showRecommendations('counter');
 }
