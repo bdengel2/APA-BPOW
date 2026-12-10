@@ -1,1732 +1,423 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <title>
-   Big Pitcher of Water | APA Stats
-  </title>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Big Pitcher of Water | APA Stats</title>
   <style>
-   
-
-   
-:root {
-  font-family:Inter,Segoe UI,Arial,sans-serif;
-  color:#e9f0f7;
-  background:#0d1119;
-  --surface:#171e2a;
-  --surface2:#202b3a;
-  --border:#344154;
-  --muted:#aebaca;
-  --blue:#62b9f9;
-  --gold:#f0c36d
-}
-* {
-  box-sizing:border-box
-}
-body {
-  margin:0
-}
-header {
-  background:linear-gradient(120deg,#1a2534,#111821);
-  border-bottom:2px solid #4b718d;
-  padding:22px max(16px,calc((100vw - 1200px)/2))
-}
-h1 {
-  font-size:clamp(23px,4vw,32px);
-  margin:0;
-  font-weight:800;
-  letter-spacing:.2px
-}
-header p {
-  color:#b6c5d4;
-  margin:6px 0
-}
-nav {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:20px
-}
-button,.upload {
-  font:inherit;
-  cursor:pointer;
-  color:#e8f3fd;
-  border:1px solid #476078;
-  background:#263a50;
-  padding:10px 14px;
-  border-radius:8px;
-  font-weight:600
-}
-button:hover,.upload:hover {
-  background:#38536d
-}
-button.active,button.primary {
-  background:#287cae;
-  border-color:#479bcb;
-  color:white
-}
-main {
-  max-width:1200px;
-  margin:20px auto;
-  padding:0 16px
-}
-.panel {
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:18px;
-  margin:0 0 16px;
-  min-width:0
-}
-h2 {
-  font-size:20px;
-  margin:0 0 14px
-}
-h3 {
-  font-size:16px;
-  color:#e6eff9;
-  margin:18px 0 10px
-}
-.muted {
-  color:var(--muted)
-}
-.small {
-  font-size:12px
-}
-.hidden {
-  display:none!important
-}
-.metrics {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-  margin-bottom:16px
-}
-.metric {
-  background:linear-gradient(145deg,#25364a,#1a2737);
-  border:1px solid #3a4e62;
-  border-radius:10px;
-  padding:14px;
-  min-width:0;
-  overflow-wrap:anywhere
-}
-.metric strong {
-  font-size:clamp(20px,2.8vw,31px);
-  display:block;
-  color:#f3f8fd;
-  line-height:1.2
-}
-.metric span {
-  font-size:12px;
-  color:#aebed1;
-  display:block;
-  margin-top:6px
-}
-.toolbar {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin:12px 0;
-  align-items:center
-}
-.toolbar>* {
-  min-width:0
-}
-input,select {
-  font:inherit;
-  background:#101b2a;
-  border:1px solid #4c6075;
-  color:white;
-  border-radius:7px;
-  padding:10px;
-  max-width:100%;
-  min-width:145px
-}
-input[type=search] {
-  flex:1;
-  min-width:180px
-}
-.tablewrap {
-  width:100%;
-  max-width:100%;
-  overflow-x:auto;
-  border:1px solid #334256;
-  border-radius:8px
-}
-table {
-  border-collapse:collapse;
-  width:100%;
-  font-size:13px;
-  min-width:600px
-}
-th,td {
-  padding:11px 10px;
-  border-bottom:1px solid #354456;
-  text-align:left;
-  vertical-align:middle
-}
-th {
-  background:#243448;
-  color:#d4e2ef;
-  font-size:12px;
-  white-space:nowrap
-}
-td {
-  overflow-wrap:anywhere
-}
-tbody tr:nth-child(even) {
-  background:#1b2634
-}
-tbody tr:hover {
-  background:#2b3e51
-}
-.badge {
-  background:#345c69;
-  color:#bdf2e8;
-  border:1px solid #518477;
-  border-radius:99px;
-  font-size:11px;
-  padding:3px 7px;
-  margin-left:7px;
-  display:inline-block;
-  white-space:nowrap
-}
-.empty {
-  padding:24px;
-  color:var(--muted)
-}
-.callout {
-  padding:12px 14px;
-  border-left:3px solid var(--blue);
-  background:#1b3143;
-  border-radius:5px;
-  margin:12px 0
-}
-.upload input {
-  display:none
-}
-.linkbutton {
-  color:#d7f0ff;
-  background:#225778;
-  border-color:#4e9dc4;
-  white-space:nowrap
-}
-.profile-head {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:14px
-}
-.profile-head h2 {
-  margin:0
-}
-.format-title {
-  color:var(--gold);
-  font-weight:700;
-  letter-spacing:.04em;
-  text-transform:uppercase
-}
-#importStatus {
-  white-space:pre-wrap
-}
-.two-team {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px
-}
-.inset {
-  background:#1c2a3b;
-  margin:0
-}
-.checkrow {
-  display:flex;
-  gap:8px;
-  align-items:center;
-  padding:7px 0;
-  border-bottom:1px solid #36495d
-}
-.checkrow input {
-  min-width:0;
-  accent-color:#62b9f9
-}
-.options {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;
-  margin:14px 0
-}
-.option {
-  border:1px solid #526c82;
-  background:#223348;
-  border-radius:10px;
-  padding:15px;
-  min-width:0
-}
-.option:first-child {
-  border-color:#e7bc66
-}
-.option b {
-  font-size:18px
-}
-.option small {
-  display:block;
-  color:#bbcada;
-  margin-top:7px
-}
-.option .score {
-  font-size:25px;
-  color:#e7c77f;
-  font-weight:750
-}
-@media(max-width:720px) {
-  .two-team,.options {
-    grid-template-columns:1fr
-  }
-}
-code {
-  overflow-wrap:anywhere;
-  color:#b5e3ff
-}
-@media(max-width:720px) {
-  .metrics {
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
-  .panel {
-    padding:13px
-  }
-  .toolbar {
-    align-items:stretch
-  }
-  .toolbar select {
-    flex:1 1 145px
-  }
-  nav button {
-    flex:1 1 120px
-  }
-  table {
-    font-size:12px
-  }
-  th,td {
-    padding:9px 8px
-  }
-}
-@media(max-width:360px) {
-  .metrics {
-    grid-template-columns:1fr 1fr
-  }
-  .metric {
-    padding:9px
-  }
-  .metric strong {
-    font-size:20px
-  }
-}
-/* Original-site-inspired compact charcoal / electric-blue APA dashboard theme */
-:root {
-  color-scheme:dark;
-  --surface:#171b23;
-  --surface2:#20252e;
-  --border:#303744;
-  --muted:#a6b0c0;
-  --blue:#45b6f2;
-  --gold:#f6c35b;
-  --green:#4ed6a0;
-  background:#0b0e14;
-  color:#e9eef6;
-  font-family:Arial,Helvetica,sans-serif
-}
-body {
-  background:radial-gradient(ellipse 75% 30% at 50% -5%,#202b3b 0%,transparent 75%),#0b0e14;
-  color:#e9eef6
-}
-header {
-  background:linear-gradient(180deg,#1c2430 0%,#10141c 100%);
-  border-bottom:1px solid #313c4a;
-  box-shadow:0 4px 18px #0005;
-  padding-top:24px;
-  padding-bottom:18px
-}
-header h1 {
-  font-size:clamp(27px,4vw,38px);
-  letter-spacing:-.8px;
-  font-weight:800;
-  color:#f7fafc;
-  line-height:1.1
-}
-header p {
-  color:#9eabbc;
-  font-size:13px;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  margin-top:10px
-}
-nav {
-  margin-top:24px;
-  gap:6px;
-  border-bottom:1px solid #313947;
-  padding-bottom:0
-}
-nav button {
-  border:0;
-  border-bottom:3px solid transparent;
-  background:transparent;
-  border-radius:0;
-  padding:12px 17px;
-  font-size:13px;
-  font-weight:700;
-  color:#a7b5c8;
-  letter-spacing:.02em;
-  transition:background .15s,color .15s
-}
-nav button:hover {
-  background:#25313f;
-  color:white
-}
-nav button.active {
-  background:#172534;
-  border:0;
-  border-bottom:3px solid #4dbdff;
-  color:#80d3ff
-}
-main {
-  max-width:1160px;
-  margin:24px auto
-}
-.panel {
-  background:linear-gradient(180deg,#1b2029,#171b23);
-  border:1px solid #333a46;
-  border-radius:9px;
-  padding:20px;
-  margin-bottom:18px;
-  box-shadow:0 5px 16px #0002
-}
-.panel h2 {
-  font-size:19px;
-  font-weight:800;
-  letter-spacing:-.25px;
-  border-bottom:1px solid #313946;
-  padding-bottom:12px;
-  margin-bottom:15px
-}
-h3 {
-  font-size:15px;
-  color:#e4eaf3;
-  font-weight:800
-}
-.metrics {
-  gap:12px;
-  margin-bottom:18px
-}
-.metric {
-  background:linear-gradient(180deg,#242b37,#1b222d);
-  border:1px solid #363f4d;
-  border-top:2px solid #4fb6ee;
-  border-radius:7px;
-  box-shadow:0 4px 12px #0003;
-  padding:18px 16px;
-  min-height:96px
-}
-.metric strong {
-  font-size:clamp(22px,3vw,34px);
-  font-weight:800;
-  letter-spacing:-.5px;
-  color:#f6f9ff;
-  line-height:1.08;
-  overflow-wrap:anywhere
-}
-.metric span {
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.065em;
-  font-weight:700;
-  color:#a9b5c6;
-  margin-top:10px;
-  overflow-wrap:anywhere
-}
-button,.upload {
-  border:1px solid #455263;
-  background:#2a3340;
-  color:#e7edf5;
-  border-radius:6px;
-  font-size:13px;
-  font-weight:700;
-  padding:9px 13px
-}
-button:hover,.upload:hover {
-  background:#3a4b5d;
-  border-color:#69b4dc
-}
-button.primary,.linkbutton {
-  background:#1878af;
-  border-color:#3699d2;
-  color:#fff
-}
-button.primary:hover,.linkbutton:hover {
-  background:#2394d4
-}
-button:disabled {
-  opacity:.5;
-  cursor:not-allowed
-}
-input,select {
-  background:#10151e;
-  border:1px solid #404b5c;
-  border-radius:6px;
-  color:#e7eef8;
-  font-size:13px;
-  min-width:0;
-  max-width:100%;
-  padding:10px 11px
-}
-input:focus,select:focus,button:focus-visible {
-  outline:2px solid #5ec8ff;
-  outline-offset:2px
-}
-.toolbar {
-  gap:9px;
-  margin:14px 0
-}
-.tablewrap {
-  border:1px solid #323b49;
-  border-radius:6px;
-  overflow-x:auto;
-  background:#151b24
-}
-table {
-  min-width:620px;
-  font-size:13px
-}
-th {
-  background:#242d3a;
-  color:#b9c9db;
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.045em;
-  border-bottom:2px solid #43556b;
-  padding:12px 11px
-}
-td {
-  border-bottom:1px solid #2b3340;
-  padding:11px 11px;
-  color:#e2e8f0
-}
-tbody tr:nth-child(even) {
-  background:#1b222c
-}
-tbody tr:hover {
-  background:#293647
-}
-.badge {
-  background:#173c42;
-  color:#76e3c6;
-  border:1px solid #327b73;
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:.03em;
-  font-weight:800
-}
-.callout {
-  background:#142433;
-  border-left:3px solid #46b8f5;
-  color:#c4d6e6
-}
-.inset {
-  background:#1c232e;
-  border-color:#364252
-}
-.option {
-  background:linear-gradient(180deg,#263342,#1b2532);
-  border:1px solid #3e5064;
-  border-top:3px solid #4cb8f3;
-  box-shadow:0 5px 16px #0003
-}
-.option:first-child {
-  border-top-color:#f6c35b;
-  border-color:#665637
-}
-.option .score {
-  color:#65c9ff
-}
-.format-title {
-  color:#72c8f6
-}
-.muted {
-  color:#a5b2c2
-}
-@media(max-width:720px) {
-  header {
-    padding:20px 14px 12px
-  }
-  nav {
-    gap:0
-  }
-  nav button {
-    padding:10px 9px;
-    font-size:12px
-  }
-  .panel {
-    padding:14px
-  }
-  .metric {
-    padding:12px;
-    min-height:80px
-  }
-  .metric strong {
-    font-size:24px
-  }
-  .metric span {
-    font-size:10px
-  }
-  main {
-    padding:0 12px
-  }
-  table {
-    min-width:620px
-  }
-}
-/* Warm off-white responsive design */
-:root {
-  color-scheme:light;
-  --surface:#fffdfa;
-  --surface2:#f5f0e7;
-  --border:#ddd5c8;
-  --muted:#647184;
-  --blue:#237ba9;
-  --gold:#a7731d;
-  color:#263547;
-  background:#f8f5ef;
-  font-family:system-ui,Segoe UI,Arial,sans-serif
-}
-body {
-  background:#f8f5ef;
-  color:#263547
-}
-header {
-  background:#fffdfa;
-  border-bottom:1px solid #e2d9cb;
-  box-shadow:0 3px 12px #453a2912
-}
-header h1 {
-  color:#23364b
-}
-header p {
-  color:#69798b
-}
-nav {
-  border-bottom-color:#e3dcd1
-}
-nav button {
-  color:#58697a
-}
-nav button:hover {
-  background:#f3ede3;
-  color:#234c68
-}
-nav button.active {
-  background:#eaf3f6;
-  color:#176e9b;
-  border-bottom-color:#248cbf
-}
-.panel {
-  background:#fffdfa;
-  border:1px solid #e0d9ce;
-  box-shadow:0 3px 12px #56432a10
-}
-.panel h2 {
-  border-bottom-color:#e6ded2
-}
-h3 {
-  color:#34475c
-}
-.metric {
-  background:#f3eee6;
-  border:1px solid #e3dacd;
-  border-top:3px solid #3991b8;
-  box-shadow:none
-}
-.metric strong {
-  color:#24415a
-}
-.metric span {
-  color:#667788
-}
-button,.upload {
-  background:#f2ede5;
-  color:#34485b;
-  border-color:#d6cbbb
-}
-button:hover,.upload:hover {
-  background:#e8e1d5;
-  border-color:#8caec2
-}
-button.primary,.linkbutton {
-  background:#247da7;
-  color:#fff;
-  border-color:#247da7
-}
-input,select {
-  background:#fff;
-  color:#2b3b4d;
-  border:1px solid #c9c5bd
-}
-.tablewrap {
-  background:#fff;
-  border-color:#e1d9cd
-}
-th {
-  background:#f0ece5;
-  color:#4d6072;
-  border-bottom-color:#cbd2d5
-}
-td {
-  color:#304257;
-  border-bottom-color:#e8e2d9
-}
-tbody tr:nth-child(even) {
-  background:#faf7f1
-}
-tbody tr:hover {
-  background:#edf4f6
-}
-.muted {
-  color:#68788a
-}
-.badge {
-  background:#e2f3eb;
-  color:#287357;
-  border-color:#add7c2
-}
-.callout {
-  background:#eaf5f8;
-  color:#33586b;
-  border-left-color:#348db7
-}
-.inset {
-  background:#faf8f3;
-  border-color:#e4ddd1
-}
-.option {
-  background:#fff;
-  border-color:#d9d6d0;
-  border-top-color:#258cbb;
-  box-shadow:0 3px 12px #56432a10
-}
-.option:first-child {
-  border-color:#e3c77c;
-  border-top-color:#c7982e
-}
-.option .score {
-  color:#247da7
-}
-.format-title {
-  color:#246e98
-}
-.winbars {
-  display:grid;
-  gap:10px
-}
-.winrow {
-  display:grid;
-  grid-template-columns:minmax(120px,1.25fr) minmax(100px,2fr) minmax(100px,2fr);
-  gap:14px;
-  align-items:center;
-  padding:11px 0;
-  border-bottom:1px solid #e9e3da
-}
-.winrow strong {
-  overflow-wrap:anywhere
-}
-.bartrack {
-  height:12px;
-  border-radius:20px;
-  background:#e4e1dc;
-  overflow:hidden;
-  margin:5px 0
-}
-.barfill {
-  height:100%;
-  background:linear-gradient(90deg,#66bbd3,#237da9);
-  border-radius:20px
-}
-.barfill.lifetime {
-  background:linear-gradient(90deg,#dfc58b,#a97827)
-}
-.barcell {
-  font-size:12px;
-  color:#57687a
-}
-.barcell b {
-  font-size:14px;
-  color:#243b4e
-}
-.chart {
-  width:100%;
-  height:auto;
-  max-height:270px
-}
-.chartline {
-  fill:none;
-  stroke:#267fa7;
-  stroke-width:3;
-  stroke-linejoin:round
-}
-.chartgrid {
-  stroke:#e5ddd0;
-  stroke-width:1
-}
-.chartlabel {
-  font-size:12px;
-  fill:#657689
-}
-.profile-columns {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  gap:18px
-}
-.profile-game {
-  min-width:0;
-  background:#faf7f1;
-  border:1px solid #e5ded2;
-  border-radius:10px;
-  padding:15px
-}
-.profile-game .metrics {
-  grid-template-columns:repeat(2,minmax(0,1fr))
-}
-.mobile-game-picker {
-  display:none
-}
-.advanced,.attendance {
-  background:#faf8f3;
-  border:1px solid #e3dcd0;
-  border-radius:8px;
-  padding:12px;
-  margin:14px 0
-}
-.advanced summary,.attendance summary {
-  cursor:pointer;
-  font-weight:700;
-  color:#2b6586
-}
-.attendance .two-team {
-  margin-top:14px
-}
-.checkrow {
-  border-bottom-color:#e2d9ce
-}
-.checkrow input {
-  accent-color:#2b88b0
-}
-.option small {
-  color:#637588
-}
-.note {
-  color:#647184
-}
-@media(max-width:760px) {
-  .winrow {
-    grid-template-columns:1fr;
-    gap:5px
-  }
-  .profile-columns {
-    display:block
-  }
-  .profile-game {
-    margin-bottom:12px
-  }
-  .profile-game.mobile-hidden {
-    display:none
-  }
-  .mobile-game-picker {
-    display:flex;
-    gap:12px;
-    align-items:center;
-    margin:12px 0
-  }
-  .mobile-game-picker select {
-    flex:1
-  }
-  .quicksetup label {
-    flex:1 1 140px
-  }
-  .quicksetup button {
-    flex:1 1 140px
-  }
-  .attendance .two-team {
-    grid-template-columns:1fr
-  }
-  .options {
-    grid-template-columns:1fr
-  }
-  .panel {
-    padding:13px
-  }
-  nav button {
-    font-size:12px;
-    flex:1 1 45%;
-    border-radius:5px;
-    margin-bottom:4px
-  }
-  .metrics {
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
-}
-@media(max-width:400px) {
-  main {
-    padding:0 10px
-  }
-  .metric {
-    padding:10px
-  }
-  .metric strong {
-    font-size:22px
-  }
-  header h1 {
-    font-size:26px
-  }
-  .toolbar input,.toolbar select {
-    width:100%
-  }
-}
-.toggle {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font-size:13px
-}
-.toggle input {
-  width:18px;
-  height:18px;
-  min-width:18px;
-  accent-color:#237ba9
-}
-.winrow .badge {
-  font-size:9px
-}
-.advanced summary {
-  padding:3px
-}
-#matchupGate {
-  max-width:600px;
-  margin:20px auto
-}
-#teamSummaryCards {
-  grid-template-columns:repeat(2,minmax(0,1fr))
-}
-@media(max-width:520px) {
-  #teamSummaryCards {
-    grid-template-columns:1fr
-  }
-  .toggle {
-    width:100%
-  }
-}
-
-  
-
-.profile-filters label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 210px; font-size: 13px; color: #46576a; }
-.profile-filters select { width: 100%; }
-.profile-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-.profile-tile { background: #fff; border: 1px solid #e4dccc; border-radius: 8px; padding: 11px; min-width: 0; }
-.profile-tile strong { display: block; font-size: clamp(18px, 2.5vw, 24px); color: #245477; overflow-wrap: anywhere; }
-.profile-tile span { font-size: 11px; color: #65788a; }
-@media(max-width:420px) { .profile-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
+    :root { font-family: system-ui, Segoe UI, sans-serif; color: #263747; background: #f8f5ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #fffdfa; padding: 22px max(16px, calc((100vw - 1120px)/2)); border-bottom: 1px solid #e0d8cb; }
+    h1 { margin: 0; font-size: clamp(25px, 4vw, 36px); }
+    header p, .muted { color: #68798a; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    button, .upload { cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; border: 1px solid #c9d3d7; border-radius: 7px; background: #edf3f5; color: #285675; padding: 10px 13px; }
+    button:hover { background: #dcecf2; }
+    button.active, button.primary { background: #267fa9; color: white; border-color: #267fa9; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    main { max-width: 1160px; margin: 20px auto; padding: 0 14px; }
+    .panel { background: #fffdfa; border: 1px solid #e2dace; border-radius: 12px; padding: 19px; margin-bottom: 16px; min-width: 0; }
+    h2 { font-size: 20px; margin: 0 0 15px; }
+    h3 { font-size: 16px; margin: 20px 0 10px; }
+    .hidden { display: none !important; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+    label { font-size: 13px; }
+    input, select { font: inherit; font-size: 13px; color: #273c4d; background: white; border: 1px solid #c8c5bd; padding: 10px; border-radius: 7px; max-width: 100%; }
+    input[type=search] { flex: 1; min-width: 150px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 12px 0; }
+    .metric { background: #f2eee7; border: 1px solid #e1d8c9; border-top: 3px solid #3a96bd; border-radius: 8px; padding: 13px; min-width: 0; }
+    .metric strong { display: block; font-size: clamp(19px, 2.5vw, 27px); color: #254b65; overflow-wrap: anywhere; }
+    .metric span { font-size: 11px; color: #66788a; }
+    .tablewrap { width: 100%; overflow-x: auto; border: 1px solid #e3dcd1; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 9px; text-align: left; border-bottom: 1px solid #e9e3d9; }
+    th { background: #f0ece5; color: #536577; font-size: 12px; }
+    tbody tr:nth-child(even) { background: #faf7f1; }
+    .namecell { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .namecell strong { overflow-wrap: anywhere; }
+    .profile-button { padding: 5px 8px; font-size: 11px; white-space: nowrap; }
+    .badge { font-size: 10px; background: #e1f2e8; color: #277552; padding: 3px 6px; border-radius: 30px; }
+    .bars { display: grid; gap: 8px; }
+    .barrow { display: grid; grid-template-columns: minmax(170px,1.1fr) 1fr 1fr; gap: 13px; align-items: center; border-bottom: 1px solid #ebe5db; padding: 10px 0; }
+    .bartrack { height: 11px; border-radius: 20px; background: #e7e3dc; overflow: hidden; margin-top: 5px; }
+    .barfill { height: 100%; background: #338cb6; border-radius: 20px; }
+    .barfill.gold { background: #bb933e; }
+    .barcell { font-size: 12px; color: #647589; }
+    .barcell b { color: #2a455a; }
+    .profile-columns { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .game-panel { min-width: 0; background: #faf7f1; border: 1px solid #e5ded3; border-radius: 10px; padding: 13px; }
+    .game-panel .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .stattiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .stat { background: white; border: 1px solid #e4ddd2; border-radius: 8px; padding: 12px; }
+    .stat strong { display: block; color: #246e93; font-size: 18px; overflow-wrap: anywhere; }
+    .stat span { display: block; font-size: 11px; color: #667789; }
+    .filterrow { display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0; }
+    .filterrow label { display: flex; flex: 1 1 190px; flex-direction: column; gap: 6px; }
+    .filterrow select { width: 100%; }
+    .mobile-game { display: none; }
+    .empty { padding: 20px; color: #68798a; }
+    .upload input { display: none; }
+    .callout { background: #eaf5f8; border-left: 3px solid #348eb8; padding: 12px; border-radius: 5px; }
+    .checkrow { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .recommendations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .recommendation { padding: 12px; background: #f3efe6; border-radius: 9px; border: 1px solid #ded4c5; }
+    .recommendation strong { display: block; margin: 7px 0; }
+    .small { font-size: 12px; }
+    .toggle { display: flex; align-items: center; gap: 7px; }
+    @media(max-width: 760px) {
+      header { padding: 18px 12px; }
+      main { padding: 0 10px; }
+      .panel { padding: 12px; }
+      nav button { flex: 1 1 42%; }
+      .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .barrow { grid-template-columns: 1fr; gap: 4px; }
+      .profile-columns { display: block; }
+      .game-panel { margin-bottom: 12px; }
+      .game-panel.mobile-hidden { display: none; }
+      .mobile-game { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+      .mobile-game select { flex: 1; }
+      .two, .recommendations { grid-template-columns: 1fr; }
+      .directory-table { border: none; overflow: visible; }
+      .directory-table table, .directory-table tbody, .directory-table tr, .directory-table td { display: block; width: 100%; }
+      .directory-table thead { display: none; }
+      .directory-table tr { border: 1px solid #e0d9ce; border-radius: 9px; margin-bottom: 9px; padding: 10px; }
+      .directory-table td { border: 0; padding: 4px 0; }
+      .directory-table td[data-label]::before { content: attr(data-label) ': '; font-weight: 700; color: #64778a; }
+      .directory-table td:first-child::before { content: none; }
+      .namecell { flex-wrap: wrap; }
+    }
   </style>
- </head>
- <body>
-  <header>
-   <h1>
-    Big Pitcher of Water
-   </h1>
-   <p>
-    APA Pool League · Chicago
-   </p>
-   <nav>
-    <button class="active" data-tab="overview">
-     Team Summary
-    </button>
-    <button data-tab="players">
-     Players
-    </button>
-    <button data-tab="matchups">
-     Matchup Analyzer
-    </button>
-    <button data-tab="import">
-     Data Import
-    </button>
-   </nav>
-  </header>
-  <main>
-   <section class="page" id="overview">
+</head>
+<body>
+<header>
+  <h1>Big Pitcher of Water</h1>
+  <p>APA Pool League · Chicago</p>
+  <nav>
+    <button data-tab="summary" class="active">Team Summary</button>
+    <button data-tab="players">Players</button>
+    <button data-tab="matchups">Matchup Analyzer</button>
+    <button data-tab="import">Data Import</button>
+  </nav>
+</header>
+<main>
+  <section id="summary" class="page">
     <div class="panel">
-     <h2>
-      Team Summary
-     </h2>
-     <p class="muted small">
-      Current team ID:
-      <b id="teamLabel">
-       13098130
-      </b>
-      · Current roster shown first
-     </p>
-     <div class="toolbar">
-      <label>
-       Game
-       <select id="summaryFormat">
-        <option value="EIGHT">
-         8-ball
-        </option>
-        <option value="NINE">
-         9-ball
-        </option>
-       </select>
-      </label>
-      <label>
-       Session
-       <select id="summarySession">
-        <option value="current">
-         Current Session
-        </option>
-        <option value="all">
-         Lifetime
-        </option>
-       </select>
-      </label>
-     </div>
-     <div class="metrics" id="teamSummaryCards">
-     </div>
-     <div class="toolbar">
-      <label>
-       Compare player statistics
-       <select id="barMetric">
-        <option value="win">
-         Win percentage
-        </option>
-        <option value="matchpoints">
-         Average match points
-        </option>
-        <option value="rackwin">
-         Rack Win %
-        </option>
-        <option value="ballpoints">
-         Ball points per match
-        </option>
-       </select>
-      </label>
-      <label class="toggle">
-       <input id="showRetired" type="checkbox"/>
-       Include former BPOW players
-      </label>
-     </div>
-     <h3 id="barTitle">
-      Player Win Percentages
-     </h3>
-     <p class="muted small" id="barDescription">
-      Current session and lifetime are compared below.
-     </p>
-     <div class="winbars" id="winBars">
-     </div>
+      <h2>Team Summary</h2>
+      <div class="toolbar">
+        <label>Game <select id="summaryFormat"><option value="EIGHT">8-ball</option><option value="NINE">9-ball</option></select></label>
+        <label>Period <select id="summaryPeriod"><option value="current">Current Session</option><option value="all">Lifetime</option></select></label>
+        <label>Statistic <select id="barMetric"><option value="win">Win percentage</option><option value="matchpoints">Average match points</option><option value="rackwin">Rack Win %</option><option value="ballpoints">Ball points per match</option></select></label>
+        <label class="toggle"><input type="checkbox" id="includeFormer"> Include former BPOW players</label>
+      </div>
+      <div class="metrics" id="summaryMetrics"></div>
+      <h3 id="barTitle">Player Win Percentages</h3>
+      <p class="muted small">Blue = current session · Gold = lifetime</p>
+      <div id="summaryBars" class="bars"></div>
     </div>
-   </section>
-   <section class="page hidden" id="players">
+  </section>
+  <section id="players" class="page hidden">
     <div class="panel" id="directoryPanel">
-     <h2>
-      Player Directory
-     </h2>
-     <div class="toolbar">
-      <input id="search" placeholder="Search by player name" type="search"/>
-      <select id="directoryFormat">
-       <option value="all">
-        All formats
-       </option>
-       <option value="EIGHT">
-        8-ball
-       </option>
-       <option value="NINE">
-        9-ball
-       </option>
-      </select>
-     </div>
-     <div class="tablewrap" id="directory">
-     </div>
+      <h2>Players</h2>
+      <div class="toolbar"><input type="search" id="playerSearch" placeholder="Search players"><select id="directoryFormat"><option value="all">Both games</option><option value="EIGHT">8-ball</option><option value="NINE">9-ball</option></select></div>
+      <div class="tablewrap directory-table" id="directory"></div>
     </div>
     <div class="panel hidden" id="profilePanel">
-     <div class="profile-head">
-      <h2 id="profileName">
-       Player Profile
-      </h2>
-      <button id="backToPlayers">
-       ← Back to players
-      </button>
-     </div>
-     <div class="toolbar">
-      <label>
-       Statistics period
-       <select id="profileSession">
-        <option value="all">
-         Lifetime
-        </option>
-       </select>
-      </label>
-     </div>
-     <div class="toolbar profile-filters">
-      <label>
-       Opponent skill level
-       <select id="profileOppSL">
-        <option value="all">
-         All skill levels
-        </option>
-       </select>
-      </label>
-      <label>
-       Specific opponent
-       <select id="profileOpponent">
-        <option value="all">
-         All opponents
-        </option>
-       </select>
-      </label>
-     </div>
-     <div class="mobile-game-picker">
-      <label for="mobileGame">
-       Game
-      </label>
-      <select id="mobileGame">
-       <option value="EIGHT">
-        8-ball
-       </option>
-       <option value="NINE">
-        9-ball
-       </option>
-      </select>
-     </div>
-     <div class="profile-columns" id="profileContent">
-     </div>
+      <div class="toolbar"><h2 id="profileTitle" style="margin:0;flex:1">Player Profile</h2><button id="backPlayers">Back to Players</button></div>
+      <div class="filterrow">
+        <label>Statistical period <select id="profileSession"><option value="all">Lifetime</option></select></label>
+        <label>Opponent skill level <select id="profileSL"><option value="all">All skill levels</option></select></label>
+        <label>Specific opponent <select id="profileOpponent"><option value="all">All opponents</option></select></label>
+      </div>
+      <div class="mobile-game"><label>Game</label><select id="mobileGame"><option value="EIGHT">8-ball</option><option value="NINE">9-ball</option></select></div>
+      <div class="profile-columns" id="profileColumns"></div>
     </div>
-   </section>
-   <section class="page hidden" id="matchups">
-    <div class="panel" id="matchupGate">
-     <h2>
-      Matchup Analyzer
-     </h2>
-     <p class="muted">
-      Enter the team password to open the analyzer.
-     </p>
-     <div class="toolbar">
-      <input autocomplete="off" id="matchupPassword" placeholder="Password" type="password"/>
-      <button class="primary" id="unlockMatchups">
-       Unlock
-      </button>
-     </div>
-     <p class="small muted" id="matchupError">
-     </p>
+  </section>
+  <section id="matchups" class="page hidden">
+    <div class="panel" id="matchGate"><h2>Matchup Analyzer</h2><p class="muted">Enter the team password.</p><div class="toolbar"><input type="password" id="gatePassword" placeholder="Password"><button id="unlock" class="primary">Unlock</button></div><p id="gateMessage"></p></div>
+    <div id="matchBody" class="hidden">
+      <div class="panel"><div class="toolbar"><h2 style="flex:1;margin:0">Matchup Analyzer</h2><button id="lock">Lock</button></div><p class="muted small">Live planner. Historical recommendations are estimates; verify skill levels and league rules.</p>
+        <div class="toolbar"><label>Our team <select id="ourTeam"></select></label><label>Opposing team <select id="theirTeam"></select></label><label>Game <select id="nightFormat"><option value="EIGHT">8-ball</option><option value="NINE">9-ball</option></select></label></div>
+        <div class="toolbar"><label>Our designated double-play <select id="ourDouble"></select></label><label>Their designated double-play <select id="theirDouble"></select></label><button id="startNight" class="primary">Start Night</button><button id="resetNight">Reset Night</button></div>
+        <p id="nightStatus" class="callout">Select teams and double-play players before starting.</p>
+        <div id="nightScore" class="metrics"></div>
+        <details><summary>Players available tonight (can change mid-match)</summary><div class="two"><div><h3>Our team</h3><div id="ourAvailable"></div></div><div><h3>Opponents</h3><div id="theirAvailable"></div></div></div></details>
+        <div class="toolbar"><label>Opponent put up <select id="putUp"></select></label><button id="recommend" class="primary">Show Top 3</button></div>
+        <div id="recommendations" class="recommendations"></div>
+        <h3>Current matchup</h3><p id="pending">None selected</p>
+        <div class="toolbar"><label>Our match points <input type="number" id="ourPoints" value="2" min="0" max="20"></label><label>Opponent match points <input type="number" id="theirPoints" value="0" min="0" max="20"></label><button id="finishMatch" class="primary">Record Result</button><button id="cancelMatch">Cancel</button></div>
+        <h3>Completed matches</h3><div class="tablewrap" id="completed"></div>
+      </div>
     </div>
-    <div class="panel hidden" id="matchupBody">
-     <div class="toolbar" style="justify-content:space-between">
-      <h2>
-       Matchup Analyzer
-      </h2>
-      <button id="lockMatchups">
-       Lock
-      </button>
-     </div>
-     <p class="muted small">
-      Historical results only. Consider sample sizes when evaluating matchups.
-     </p>
-     <details class="advanced">
-      <summary>
-       Historical player analysis (optional)
-      </summary>
-      <div class="toolbar">
-       <select id="anPlayer">
-       </select>
-       <select id="anFormat">
-        <option value="EIGHT">
-         8-ball
-        </option>
-        <option value="NINE">
-         9-ball
-        </option>
-       </select>
-       <select id="anOpponent">
-        <option value="all">
-         All opponents
-        </option>
-       </select>
-       <select id="anSkill">
-        <option value="all">
-         All skill levels
-        </option>
-       </select>
-      </div>
-      <div class="metrics" id="anMetrics">
-      </div>
-      <h3>
-       Quick Matchup Planner
-      </h3>
-      <div class="callout">
-       Select teams and designate at most one double-play player per team
-       <b>
-        before starting
-       </b>
-       . Once started, designation is locked. Change attendance at any time. Record completed results to update the score and future recommendations.
-      </div>
-      <div class="toolbar quicksetup">
-       <label>
-        Format
-        <select id="nightFormat">
-         <option value="EIGHT">
-          8-ball
-         </option>
-         <option value="NINE">
-          9-ball
-         </option>
-        </select>
-       </label>
-       <label>
-        Our double-play player
-        <select id="ourDouble">
-         <option value="">
-          None
-         </option>
-        </select>
-       </label>
-       <label>
-        Their double-play player
-        <select id="theirDouble">
-         <option value="">
-          None
-         </option>
-        </select>
-       </label>
-       <button class="primary" id="startNight">
-        Start night / Lock doubles
-       </button>
-       <button id="resetNight">
-        Reset night
-       </button>
-      </div>
-      <div class="callout" id="nightState">
-       Not started
-      </div>
-      <div class="metrics" id="nightScore">
-      </div>
-      <div class="tablewrap" id="completedMatches">
-      </div>
-      <p class="muted small">
-       Choose both teams and who is available tonight. Pick the opposing player being put up. The top three options account for remaining possible pairings.
-      </p>
-      <div class="toolbar">
-       <label>
-        Our team
-        <select id="ourTeam">
-        </select>
-       </label>
-       <label>
-        Opposing team
-        <select id="theirTeam">
-        </select>
-       </label>
-      </div>
-      <details class="attendance">
-       <summary>
-        Who is here tonight? (tap to change availability)
-       </summary>
-       <div class="two-team">
-        <div class="panel inset">
-         <h3>
-          Our available players
-         </h3>
-         <div id="ourAvailable">
-         </div>
-        </div>
-        <div class="panel inset">
-         <h3>
-          Their available players
-         </h3>
-         <div id="theirAvailable">
-         </div>
-        </div>
-       </div>
-      </details>
-      <div class="toolbar">
-       <label>
-        Opponent being put up
-        <select id="putUp">
-        </select>
-       </label>
-       <button class="primary" id="calculate">
-        Show top 3
-       </button>
-       <button id="confirmPair">
-        Confirm selected matchup
-       </button>
-      </div>
-      <div id="recommendations">
-      </div>
-      <div class="panel inset">
-       <h3>
-        Current matchup / record result
-       </h3>
-       <div class="muted" id="pendingPair">
-        No matchup selected.
-       </div>
-       <div class="toolbar">
-        <label>
-         Our match points
-         <input id="ourPoints" max="20" min="0" type="number" value="2"/>
-        </label>
-        <label>
-         Their match points
-         <input id="theirPoints" max="20" min="0" type="number" value="0"/>
-        </label>
-        <button class="primary" id="finishMatch">
-         Record completed match
-        </button>
-        <button id="cancelPair">
-         Cancel pending matchup
-        </button>
-       </div>
-       <p class="muted small">
-        8-ball: allowed point pairs 3–0, 2–0, 2–1 and reverses. 9-ball: match points total 20, winning side receives 12–20.
-       </p>
-      </div>
-      <h3>
-       Individual Matches
-      </h3>
-      <div class="tablewrap" id="anRows">
-      </div>
-     </details>
+  </section>
+  <section id="import" class="page hidden">
+    <div class="panel"><h2>Data Import</h2><p class="callout">Import collector JSON. Match IDs are merged to prevent double counting. Publish the exported players.json in your repository's data folder to share statistics.</p>
+      <div class="toolbar"><label class="upload">Import collector JSON <input type="file" id="upload" accept=".json,application/json"></label><button id="export" class="primary">Download merged website JSON</button><button id="clearData">Clear browser data</button></div>
+      <div class="toolbar"><label>Current BPOW 8-ball team ID <input id="currentEight" value="13098130"></label><label>Current BPOW 9-ball team ID <input id="currentNine" value="13098271"></label><button id="saveTeams">Save IDs</button></div>
+      <p class="muted small" id="importStatus">Ready. Public GitHub Pages is not private; never upload APA authentication tokens.</p>
     </div>
-   </section>
-   <section class="page hidden" id="import">
-    <div class="panel">
-     <h2>
-      Data Import
-     </h2>
-     <div class="callout">
-      Import JSON exports from the APA collector. Matches are merged by match ID; re-importing an updated match replaces its older records.
-     </div>
-     <div class="toolbar">
-      <label class="upload">
-       Import collector JSON
-       <input accept=".json,application/json" id="file" type="file"/>
-      </label>
-      <button class="primary" id="download">
-       Download merged website JSON
-      </button>
-      <button id="clear">
-       Clear browser data
-      </button>
-     </div>
-     <div class="toolbar">
-      <label for="currentTeam">
-       Current team ID
-      </label>
-      <input id="currentTeam" inputmode="numeric" value="13098130"/>
-      <button id="saveTeam">
-       Save
-      </button>
-     </div>
-     <p class="muted" id="importStatus">
-      Ready.
-     </p>
-     <p class="muted small">
-      For everyone to see updates, commit the exported
-      <code>
-       players.json
-      </code>
-      to
-      <code>
-       data/players.json
-      </code>
-      in your GitHub repository. Browser imports are local only. GitHub Pages and its published data are public; never include authorization tokens.
-     </p>
-    </div>
-   </section>
-  </main>
-  <script>
-   
-
-   
+  </section>
+</main>
+<script>
 'use strict';
-const $ = x => document.getElementById(x), KEY = 'apa-bpow-data-v1', TEAM = 'apa-bpow-current-team';
-let db = { schemaVersion: 2, teams: [], records: [] }, teamId = localStorage.getItem(TEAM) || '13098130', profileId = null;
-const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const number = x => Number(x) || 0;
-const playerKey = r => String(r.memberId || r.memberNumber || r.playerId || r.player || '');
-const oppKey = r => String(r.opponentMemberId || r.opponent || '');
-function currentIds() { let set = new Set(db.records.filter(r => String(r.teamId) === teamId).map(playerKey)); const t = db.teams.find(t => String(t.id) === teamId); for (const m of t?.rosterMembers || [])
-    set.add(String(m)); return set; }
-function players() { let map = new Map(); for (const r of db.records) {
-    const key = playerKey(r);
-    if (!map.has(key))
-        map.set(key, { key, name: r.player });
-} for (const r of db.records) {
-    const key = oppKey(r);
-    if (key && !map.has(key))
-        map.set(key, { key, name: r.opponent });
-} const current = currentIds(); return [...map.values()].sort((a, b) => Number(current.has(b.key)) - Number(current.has(a.key)) || String(a.name).localeCompare(String(b.name))); }
-function playerRows(key, fmt = 'all') { return db.records.filter(r => playerKey(r) === key && (fmt === 'all' || r.format === fmt)); }
-function calc(rows) { let w = rows.filter(r => r.result === 'W').length; return { played: rows.length, w, l: rows.length - w, pct: rows.length ? (w / rows.length * 100).toFixed(1) + '%' : '—', racks: rows.reduce((a, r) => a + number(r.racksWon), 0), oppracks: rows.reduce((a, r) => a + number(r.racksLost), 0), ep: rows.reduce((a, r) => a + number(r.eightPoints), 0), oep: rows.reduce((a, r) => a + number(r.opponentEightPoints), 0), np: rows.reduce((a, r) => a + number(r.nineBallPoints), 0), onp: rows.reduce((a, r) => a + number(r.opponentNineBallPoints), 0), nineMatch: rows.reduce((a, r) => a + number(r.nineMatchPoints ?? r.points), 0), opponentNineMatch: rows.reduce((a, r) => a + number(r.opponentNineMatchPoints), 0) }; }
-function cards(pairs) { return pairs.map(([label, value]) => `<div class="metric"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join(''); }
-function table(head, rows) { return '<table><thead><tr>' + head.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(row => '<tr>' + row.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table>'; }
-function empty(text) { return `<div class="empty">${esc(text)}</div>`; }
-function record(key, fmt) { const s = calc(playerRows(key, fmt)); return s.played ? `${s.w}-${s.l} (${s.pct})` : '—'; }
-function matchTable(rows) { return rows.length ? table(['Date', 'Format', 'Opponent', 'Opp. SL', 'Result', '8B Racks', 'Opp. Racks', '8B Points', 'Opp. Points', '9B Match Points', 'Opp. Match Points', '9B Ball Points', 'Opp. Ball Points', 'Session'], rows.map(r => [esc(r.date), esc(r.format), esc(r.opponent), esc(r.opponentSL), esc(r.result), esc(r.racksWon ?? '—'), esc(r.racksLost ?? '—'), esc(r.eightPoints ?? '—'), esc(r.opponentEightPoints ?? '—'), esc(r.nineMatchPoints ?? (r.format === 'NINE' ? r.points : null) ?? '—'), esc(r.opponentNineMatchPoints ?? '—'), esc(r.nineBallPoints ?? '—'), esc(r.opponentNineBallPoints ?? '—'), esc(r.session)])) : empty('No match records available.'); }
-function profileFilteredRows(key, fmt) {
-    const session = $('profileSession').value;
-    const skill = $('profileOppSL').value;
-    const opponent = $('profileOpponent').value;
-    return playerRows(key, fmt).filter(r =>
-        (session === 'all' || r.session === session) &&
-        (skill === 'all' || String(r.opponentSL) === skill) &&
-        (opponent === 'all' || oppKey(r) === opponent)
-    );
+const $ = id => document.getElementById(id);
+const STORAGE = 'apa-bpow-data-v1';
+let db = { schemaVersion: 2, teams: [], records: [] };
+let teamIds = JSON.parse(localStorage.getItem('bpow-team-ids') || '{"EIGHT":"13098130","NINE":"13098271"}');
+let selectedPlayer = null;
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const number = value => Number(value) || 0;
+const key = row => String(row.memberId || row.memberNumber || row.playerId || row.player || '');
+const opponentKey = row => String(row.opponentMemberId || row.opponent || '');
+const rowsFor = (id, game='all') => db.records.filter(r => key(r) === id && (game === 'all' || r.format === game));
+const unique = values => [...new Set(values)];
+function stats(rows) {
+  const wins = rows.filter(r => r.result === 'W').length;
+  const sum = field => rows.reduce((a,r) => a + number(r[field]), 0);
+  const racks = sum('racksWon'), lostRacks = sum('racksLost');
+  return { matches:rows.length, wins, losses:rows.length-wins, winPct:rows.length?100*wins/rows.length:null,
+    racks, lostRacks, rackPct:racks+lostRacks?100*racks/(racks+lostRacks):null,
+    eightPoints:sum('eightPoints'), oppEight:sum('opponentEightPoints'),
+    ninePoints:sum('nineBallPoints'), oppNine:sum('opponentNineBallPoints'),
+    nineMatch:rows.reduce((a,r)=>a+number(r.nineMatchPoints ?? r.points),0),
+    oppNineMatch:sum('opponentNineMatchPoints') };
 }
-function profileTiles(rows, fmt) {
-    const s = calc(rows);
-    const average = (value, denominator = s.played) => denominator ? (value / denominator).toFixed(2) : '—';
-    const values = fmt === 'EIGHT'
-        ? [['Racks won', s.racks], ['Racks lost', s.oppracks],
-           ['Rack win %', s.racks + s.oppracks ? (100 * s.racks / (s.racks + s.oppracks)).toFixed(1) + '%' : '—'],
-           ['Avg match points', average(s.ep)], ['Opp. avg match points', average(s.oep)]]
-        : [['Ball points', s.np], ['Opp. ball points', s.onp],
-           ['Ball points per match', average(s.np)], ['Avg match points', average(s.nineMatch)],
-           ['Opp. avg match points', average(s.opponentNineMatch)]];
-    return '<div class="profile-tiles">' + values.map(([label, value]) =>
-        `<div class="profile-tile"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`
-    ).join('') + '</div>';
+const fixed = (v,d=1) => v==null?'—':Number(v).toFixed(d);
+function options(el, values, fallback) {
+  const old=el.value;
+  el.innerHTML=values.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  el.value=values.some(([v])=>String(v)===old)?old:(fallback ?? values[0]?.[0] ?? '');
 }
-function skillLevelSummary(rows, fmt) {
-    const groups = new Map();
-    for (const r of rows) {
-        const sl = r.opponentSL === '' || r.opponentSL == null ? 'Unknown' : String(r.opponentSL);
-        if (!groups.has(sl)) groups.set(sl, []);
-        groups.get(sl).push(r);
-    }
-    if (!groups.size) return empty('No opponent skill-level results for these filters.');
-    return table(['Opponent SL', 'Matches', 'W', 'L', 'Win %', 'Avg match points', fmt === 'EIGHT' ? 'Rack win %' : 'Ball points / match'],
-        [...groups].sort(([a], [b]) => Number(a) - Number(b)).map(([sl, group]) => {
-            const x = calc(group);
-            const points = fmt === 'EIGHT' ? x.ep : x.nineMatch;
-            const secondary = fmt === 'EIGHT'
-                ? (x.racks + x.oppracks ? (100 * x.racks / (x.racks + x.oppracks)).toFixed(1) + '%' : '—')
-                : (x.played ? (x.np / x.played).toFixed(1) : '—');
-            return [esc(sl), x.played, x.w, x.l, x.pct, x.played ? (points / x.played).toFixed(2) : '—', secondary];
-        })
-    );
+function table(headings, rows, responsive=false) {
+  return `<table><thead><tr>${headings.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,i)=>`<td data-label="${esc(headings[i])}">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
-function formatPanel(key, fmt) {
-    const rows = profileFilteredRows(key, fmt), s = calc(rows);
-    const groups = new Map();
-    for (const r of rows) {
-        const session = r.session || 'Unknown';
-        if (!groups.has(session)) groups.set(session, []);
-        groups.get(session).push(r);
-    }
-    const sessionTable = groups.size ? table(['Session', 'Played', 'Won', 'Lost', 'Win %'],
-        [...groups].map(([session, values]) => {
-            const x = calc(values);
-            return [esc(session), x.played, x.w, x.l, x.pct];
-        })) : empty('No sessions for this selection.');
-    return `<h3 class="format-title">${fmt === 'EIGHT' ? '8-Ball' : '9-Ball'}</h3>
-        <div class="metrics">${cards([['Matches', s.played], ['Wins', s.w], ['Losses', s.l], ['Win %', s.pct]])}</div>
-        ${profileTiles(rows, fmt)}
-        <h3>By Opponent Skill Level</h3><div class="tablewrap">${skillLevelSummary(rows, fmt)}</div>
-        <h3>Session Breakdown</h3><div class="tablewrap">${sessionTable}</div>
-        <h3>Match History</h3><div class="tablewrap">${matchTable(rows.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))))}</div>`;
+function tiles(pairs, className='metrics') {
+  return `<div class="${className}">${pairs.map(([label,value])=>`<div class="${className==='metrics'?'metric':'stat'}"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join('')}</div>`;
 }
-function updateProfileFilters(key) {
-    const rows = playerRows(key).filter(r => $('profileSession').value === 'all' || r.session === $('profileSession').value);
-    const skills = [...new Set(rows.map(r => r.opponentSL).filter(v => v !== '' && v != null))].sort((a,b) => Number(a) - Number(b));
-    options($('profileOppSL'), [['all', 'All skill levels'], ...skills.map(x => [String(x), 'SL ' + x])]);
-    const opponents = new Map();
-    for (const r of rows) opponents.set(oppKey(r), r.opponent);
-    options($('profileOpponent'), [['all', 'All opponents'], ...[...opponents].sort((a,b) => String(a[1]).localeCompare(String(b[1])))]);
+function currentKeys(game) { return new Set(db.records.filter(r=>r.format===game && String(r.teamId)===String(teamIds[game])).map(key)); }
+function allBpowKeys(game) {
+  const ids=new Set(db.teams.filter(t=>/big pitcher of water/i.test(t.name||'')).map(t=>String(t.id)));
+  ids.add(String(teamIds[game]));
+  return new Set(db.records.filter(r=>r.format===game&&ids.has(String(r.teamId))).map(key));
 }
-function openProfile(key) { if (profileId !== key)
-    $('profileSession').value = 'all'; let p = players().find(p => p.key === key); if (!p)
-    return; profileId = key; $('profileName').textContent = p.name + ' · Player Profile'; const ses = [...new Set(playerRows(key).map(r => r.session).filter(Boolean))].sort().reverse(); options($('profileSession'), [['all', 'Lifetime'], ...ses.map(x => [x, x])]); updateProfileFilters(key); $('profileContent').innerHTML = '<div class="profile-game" data-game="EIGHT">' + formatPanel(key, 'EIGHT') + '</div><div class="profile-game" data-game="NINE">' + formatPanel(key, 'NINE') + '</div>'; applyMobileGame(); $('directoryPanel').classList.add('hidden'); $('profilePanel').classList.remove('hidden'); $('profilePanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#player-' + encodeURIComponent(key)); }
-function closeProfile() { profileId = null; $('profilePanel').classList.add('hidden'); $('directoryPanel').classList.remove('hidden'); $('directoryPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', location.pathname + location.search); }
-function directory() { const q = $('search').value.trim().toLowerCase(), fmt = $('directoryFormat').value, ps = players().filter(p => String(p.name).toLowerCase().includes(q) && (fmt === 'all' || playerRows(p.key, fmt).length)); $('directory').innerHTML = ps.length ? table(['Player', '8-ball', '9-ball', 'Profile'], ps.map(p => [esc(p.name) + (currentIds().has(p.key) ? '<span class="badge">Current BPOW</span>' : ''), record(p.key, 'EIGHT'), record(p.key, 'NINE'), `<button class="linkbutton" data-profile="${esc(p.key)}">View Profile</button>`])) : empty('No players found.'); }
-function options(el, items, all) { let prev = el.value; el.innerHTML = (all ? `<option value="all">${esc(all)}</option>` : '') + items.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(''); if ([...el.options].some(o => o.value === prev))
-    el.value = prev; }
-function matchup() { const ps = players(); options($('anPlayer'), ps.map(p => [p.key, p.name])); let rows = playerRows($('anPlayer').value, $('anFormat').value); const os = new Map(rows.map(r => [oppKey(r), r.opponent])); options($('anOpponent'), [...os].sort((a, b) => String(a[1]).localeCompare(String(b[1]))), 'All opponents'); options($('anSkill'), [...new Set(rows.map(r => r.opponentSL).filter(x => x !== ''))].sort((a, b) => a - b).map(x => [x, x]), 'All skill levels'); rows = rows.filter(r => ($('anOpponent').value === 'all' || oppKey(r) === $('anOpponent').value) && ($('anSkill').value === 'all' || String(r.opponentSL) === $('anSkill').value)); const s = calc(rows); $('anMetrics').innerHTML = cards([['Matches', s.played], ['Wins', s.w], ['Losses', s.l], ['Win %', s.pct]]); $('anRows').innerHTML = matchTable(rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))); }
-let available = { our: new Set(), their: new Set() }, lastTeamPair = '';
-function teamOptions() { const all = db.teams.filter(t => t.id != null).map(t => [String(t.id), t.name || String(t.id)]); for (const r of db.records) {
-    if (r.teamId != null && !all.some(t => t[0] === String(r.teamId)))
-        all.push([String(r.teamId), r.team || String(r.teamId)]);
-} const current = $('ourTeam').value; options($('ourTeam'), all); if (!current && all.some(t => t[0] === teamId))
-    $('ourTeam').value = teamId; options($('theirTeam'), all.filter(t => t[0] !== $('ourTeam').value)); }
-function teamRoster(team) { let map = new Map(); for (const r of db.records) {
-    if (String(r.teamId) === team)
-        map.set(playerKey(r), { key: playerKey(r), name: r.player, sl: r.playerSL });
-} return [...map.values()].sort((a, b) => a.name.localeCompare(b.name)); }
-function buildAvailability() { let pair = $('ourTeam').value + '|' + $('theirTeam').value; const ours = teamRoster($('ourTeam').value), theirs = teamRoster($('theirTeam').value); if (pair !== lastTeamPair) {
-    available.our = new Set(ours.map(p => p.key));
-    available.their = new Set(theirs.map(p => p.key));
-    lastTeamPair = pair;
-} for (const [id, people, set] of [['ourAvailable', ours, available.our], ['theirAvailable', theirs, available.their]]) {
-    $(id).innerHTML = people.length ? people.map(p => `<label class="checkrow"><input type="checkbox" data-side="${id === 'ourAvailable' ? 'our' : 'their'}" value="${esc(p.key)}" ${set.has(p.key) ? 'checked' : ''}><span>${esc(p.name)} · SL ${esc(p.sl || '?')}</span></label>`).join('') : '<p class="muted">No players for this team in imported match records.</p>';
-} let previous = $('putUp').value; options($('putUp'), theirs.filter(p => available.their.has(p.key)).map(p => [p.key, p.name])); if (theirs.some(p => p.key === previous && available.their.has(p.key)))
-    $('putUp').value = previous; }
-function matchupEvidence(a, b, fmt) { const rows = playerRows(a.key, fmt), exact = rows.filter(r => oppKey(r) === b.key), similar = rows.filter(r => Number(r.opponentSL) === Number(b.sl) && b.sl); let base = similar.length ? similar : rows; let win = base.length ? base.filter(r => r.result === 'W').length / base.length : .5; let head = exact.length ? exact.filter(r => r.result === 'W').length / exact.length : .5; const blend = (base.length * win + Math.min(exact.length * 2, 8) * head + 3 * .5) / (base.length + Math.min(exact.length * 2, 8) + 3); return { score: blend, exact: exact.length, similar: similar.length, all: rows.length, win: base.filter(r => r.result === 'W').length, headWins: exact.filter(r => r.result === 'W').length }; }
-function bestFuture(ours, theirs, fmt) { if (!ours.length || !theirs.length)
-    return 0; const n = Math.min(ours.length, theirs.length, 5); const a = ours.slice(0, 9), b = theirs.slice(0, 9); if (a.length > 9 || b.length > 9)
-    return 0; const memo = new Map(); function dp(i, used, assigned) { if (i === a.length || assigned >= n)
-    return 0; let key = i + '|' + used + '|' + assigned; if (memo.has(key))
-    return memo.get(key); let best = dp(i + 1, used, assigned); for (let j = 0; j < b.length; j++)
-    if (!(used & (1 << j)))
-        best = Math.max(best, matchupEvidence(a[i], b[j], fmt).score + dp(i + 1, used | (1 << j), assigned + 1)); memo.set(key, best); return best; } return dp(0, 0, 0); }
-function calculatePlanner() { const fmt = $('anFormat').value, ours = teamRoster($('ourTeam').value).filter(p => available.our.has(p.key)), theirs = teamRoster($('theirTeam').value).filter(p => available.their.has(p.key)), target = theirs.find(p => p.key === $('putUp').value); if (!target || !ours.length) {
-    $('recommendations').innerHTML = '<p class="muted">Select both teams and available players, including an opposing player.</p>';
-    return;
-} const optionsList = ours.map(p => { let e = matchupEvidence(p, target, fmt), future = bestFuture(ours.filter(x => x.key !== p.key), theirs.filter(x => x.key !== target.key), fmt); return { p, e, future, total: e.score + future }; }).sort((a, b) => b.total - a.total).slice(0, 3); $('recommendations').innerHTML = '<div class="options">' + optionsList.map((x, i) => `<div class="option"><small>OPTION ${i + 1}</small><b>${esc(x.p.name)}</b><p>SL ${esc(x.p.sl || '?')} vs SL ${esc(target.sl || '?')}</p><div class="score">${(x.e.score * 100).toFixed(0)}%</div><small>Smoothed historical win estimate, not a guaranteed probability</small><p class="small">Head-to-head: ${x.e.headWins}/${x.e.exact} · Same-SL sample: ${x.e.similar} matches</p><small>Future pairing potential: ${x.future.toFixed(2)} · Combined planning score: ${x.total.toFixed(2)}</small></div>`).join('') + '</div><p class="muted small">Ranking balances this pairing with best remaining pairings. It uses historical match outcomes with a neutral prior and gives extra weight to head-to-head history. This is a decision aid, not a prediction. Availability is based on the imported roster and your selections.</p>'; }
-function summaryTeam(format) { return format === 'NINE' && teamId === '13098130' ? '13098271' : teamId; }
-function currentSessionFor(format) { const rows = db.records.filter(r => r.format === format && String(r.teamId) === summaryTeam(format)); return [...new Set(rows.map(r => r.session).filter(Boolean))].sort((a, b) => { const ra = rows.filter(r => r.session === a).map(r => r.date).sort().pop() || ''; const rb = rows.filter(r => r.session === b).map(r => r.date).sort().pop() || ''; return rb.localeCompare(ra); })[0] || ''; }
-function renderSummary() { let format = $('summaryFormat').value, session = currentSessionFor(format), sel = $('summarySession').value; options($('summarySession'), [['current', 'Current Session' + (session ? ' · ' + session : '')], ['all', 'Lifetime']]); $('summarySession').value = sel === 'all' ? 'all' : 'current'; let summaryId = summaryTeam(format); const currentKeys = new Set(db.records.filter(r => r.format === format && String(r.teamId) === summaryId).map(playerKey)); const allTeamIds = new Set(db.teams.filter(t => t.name && /big pitcher of water/i.test(t.name)).map(t => String(t.id))); allTeamIds.add(summaryId); const pastKeys = new Set(db.records.filter(r => r.format === format && allTeamIds.has(String(r.teamId))).map(playerKey)); let selectedKeys = $('showRetired').checked ? pastKeys : currentKeys; let members = players().filter(p => selectedKeys.has(p.key)); let rows = members.flatMap(p => playerRows(p.key, format)); let filtered = sel === 'all' ? rows : rows.filter(r => r.session === session); let stats = calc(filtered); let avg = filtered.length ? (filtered.reduce((a, r) => a + number(format === 'EIGHT' ? r.eightPoints : r.nineMatchPoints ?? r.points), 0) / filtered.length).toFixed(2) : '—'; $('teamSummaryCards').innerHTML = cards([['Team Total Win Percentage', stats.pct], ['Average Match Points', avg]]); let metric = $('barMetric').value; const allowed = format === 'EIGHT' ? ['win', 'matchpoints', 'rackwin'] : ['win', 'matchpoints', 'ballpoints']; if (!allowed.includes(metric)) {
-    metric = 'win';
-    $('barMetric').value = 'win';
-} for (const o of $('barMetric').options)
-    o.hidden = !allowed.includes(o.value); const names = { win: 'Win Percentage', matchpoints: 'Average Match Points', rackwin: 'Rack Win Percentage', ballpoints: 'Ball Points per Match' }; $('barTitle').textContent = 'Player ' + names[metric]; $('barDescription').textContent = 'Blue: current session · Gold: lifetime. Former members are included only when enabled.'; const value = rows => { let a = calc(rows); if (!a.played)
-    return null; return metric === 'win' ? a.w / a.played * 100 : metric === 'matchpoints' ? (format === 'EIGHT' ? a.ep : a.nineMatch) / a.played : metric === 'rackwin' ? (a.racks + a.oppracks ? a.racks / (a.racks + a.oppracks) * 100 : null) : a.np / a.played; }; let pairs = members.map(p => { let life = playerRows(p.key, format), curr = life.filter(r => r.session === session); return { p, life: value(life), curr: value(curr), former: !currentKeys.has(p.key) }; }); let maximum = metric === 'win' || metric === 'rackwin' ? 100 : metric === 'matchpoints' ? (format === 'EIGHT' ? 3 : 20) : 75; let fmt = v => v == null ? '—' : (metric === 'win' || metric === 'rackwin') ? v.toFixed(1) + '%' : v.toFixed(2); const bar = (v, cls) => `<div class="bartrack"><div class="barfill ${cls}" style="width:${v == null ? 0 : Math.min(100, 100 * v / maximum).toFixed(1)}%"></div></div>`; $('winBars').innerHTML = pairs.length ? pairs.map(x => `<div class="winrow"><strong>${esc(x.p.name)}${x.former ? ' <span class="badge">Former</span>' : ''}</strong><div class="barcell">Current session <b>${fmt(x.curr)}</b>${bar(x.curr, '')}</div><div class="barcell">Lifetime <b>${fmt(x.life)}</b>${bar(x.life, 'lifetime')}</div></div>`).join('') : empty('No player data for this selection.');  }
-function applyMobileGame() { let v = $('mobileGame').value; document.querySelectorAll('.profile-game').forEach(x => x.classList.toggle('mobile-hidden', x.dataset.game !== v)); }
-function render() { $('teamLabel').textContent = teamId; $('currentTeam').value = teamId; const current = players().filter(p => currentIds().has(p.key)); renderSummary(); directory(); matchup(); teamOptions(); buildAvailability(); updateDoubleOptions(); if (night.started) {
-    $('ourTeam').value = night.ourTeam;
-    $('theirTeam').value = night.theirTeam;
-    $('nightFormat').value = night.format;
-    updateDoubleOptions();
-    buildAvailability();
-} showNight(); if (profileId)
-    openProfile(profileId); }
-function merge(data) { if (!data || !Array.isArray(data.teams) || !Array.isArray(data.records))
-    throw Error('JSON must contain teams and records arrays'); let ts = new Map(db.teams.map(t => [String(t.id), t])); for (const t of data.teams)
-    if (t.id != null)
-        ts.set(String(t.id), { ...ts.get(String(t.id)), ...t }); let matches = new Map(); for (const r of db.records) {
-    if (r.matchId == null)
-        continue;
-    let k = String(r.matchId);
-    if (!matches.has(k))
-        matches.set(k, []);
-    matches.get(k).push(r);
-} let incoming = new Map(); for (const r of data.records) {
-    if (r.matchId == null)
-        continue;
-    let k = String(r.matchId);
-    if (!incoming.has(k))
-        incoming.set(k, []);
-    incoming.get(k).push(r);
-} for (const [k, rs] of incoming)
-    matches.set(k, rs); const merged = [...matches.values()].flat(); const reverse = new Map(merged.map(r => [String(r.matchId) + '|' + playerKey(r), r])); for (const r of merged) {
-    const other = reverse.get(String(r.matchId) + '|' + oppKey(r));
-    if (r.format === 'NINE') {
-        r.nineMatchPoints ??= r.points ?? null;
-        r.opponentNineMatchPoints ??= other?.nineMatchPoints ?? other?.points ?? (r.nineMatchPoints != null ? 20 - Number(r.nineMatchPoints) : null);
-        r.opponentNineBallPoints ??= other?.nineBallPoints ?? null;
-    }
-    else if (r.format === 'EIGHT') {
-        r.eightPoints ??= r.points ?? null;
-        r.opponentEightPoints ??= other?.eightPoints ?? other?.points ?? null;
-    }
-} db = { schemaVersion: 2, teams: [...ts.values()], records: merged }; localStorage.setItem(KEY, JSON.stringify(db)); return incoming.size; }
-// Live lineup planner. Saved per browser and reset only by the user.
-const NIGHTKEY = 'apa-bpow-night-v1';
-let night = { started: false, ourTeam: '', theirTeam: '', format: 'EIGHT', ourDouble: '', theirDouble: '', completed: [], pending: null };
-try {
-    night = { ...night, ...JSON.parse(localStorage.getItem(NIGHTKEY) || '{}') };
+function players() {
+  const map=new Map();
+  for(const r of db.records) {
+    if(!map.has(key(r))) map.set(key(r),{id:key(r),name:r.player});
+    if(!map.has(opponentKey(r))) map.set(opponentKey(r),{id:opponentKey(r),name:r.opponent});
+  }
+  const current=new Set([...currentKeys('EIGHT'),...currentKeys('NINE')]);
+  return [...map.values()].filter(p=>p.id).sort((a,b)=>Number(current.has(b.id))-Number(current.has(a.id))||String(a.name).localeCompare(String(b.name)));
 }
-catch { }
-;
-function saveNight() { localStorage.setItem(NIGHTKEY, JSON.stringify(night)); }
-function syncNight() { const pair = $('ourTeam').value + '|' + $('theirTeam').value; if (!night.started) {
-    night.ourTeam = $('ourTeam').value;
-    night.theirTeam = $('theirTeam').value;
-    night.format = $('nightFormat').value;
-    night.ourDouble = $('ourDouble').value;
-    night.theirDouble = $('theirDouble').value;
+function latestSession(game) {
+  const rows=db.records.filter(r=>r.format===game&&String(r.teamId)===String(teamIds[game]));
+  return rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]?.session||'';
 }
-else {
-    if (night.ourTeam !== $('ourTeam').value || night.theirTeam !== $('theirTeam').value) {
-        $('ourTeam').value = night.ourTeam;
-        $('theirTeam').value = night.theirTeam;
-    }
-    $('nightFormat').value = night.format;
-    $('ourDouble').value = night.ourDouble;
-    $('theirDouble').value = night.theirDouble;
-} saveNight(); }
-function updateDoubleOptions() { let oa = teamRoster($('ourTeam').value), ta = teamRoster($('theirTeam').value); const set = (el, arr) => { let prev = el.value; el.innerHTML = '<option value="">None</option>' + arr.map(p => `<option value="${esc(p.key)}">${esc(p.name)} (SL ${esc(p.sl)})</option>`).join(''); if (arr.some(p => p.key === prev))
-    el.value = prev; }; set($('ourDouble'), oa); set($('theirDouble'), ta); if (night.started) {
-    $('ourDouble').value = night.ourDouble;
-    $('theirDouble').value = night.theirDouble;
-} for (const id of ['ourDouble', 'theirDouble', 'nightFormat', 'ourTeam', 'theirTeam'])
-    $(id).disabled = night.started; }
-function countUsed(side, key) { return night.completed.filter(m => m[side] === key).length + (night.pending && night.pending[side] === key ? 1 : 0); }
-function limit(side, key) { return night[side + 'Double'] === key ? 2 : 1; }
-function skillOf(side, key) { return Number(teamRoster(night[side + 'Team']).find(p => p.key === key)?.sl) || 0; }
-function spentSL(side) { return night.completed.reduce((a, m) => a + Number(m[side + 'SL'] || 0), 0) + (night.pending ? Number(night.pending[side + 'SL'] || 0) : 0); }
-function legalCompletion(side, firstKey, firstSL) { const remaining = 5 - night.completed.length - (night.pending ? 1 : 0) - 1; if (remaining < 0)
-    return false; const used = new Map(); for (const m of night.completed)
-    used.set(m[side], (used.get(m[side]) || 0) + 1); if (night.pending)
-    used.set(night.pending[side], (used.get(night.pending[side]) || 0) + 1); used.set(firstKey, (used.get(firstKey) || 0) + 1); const candidates = teamRoster(night[side + 'Team']).filter(p => available[side].has(p.key)); let slots = []; for (const p of candidates) {
-    let n = limit(side, p.key) - (used.get(p.key) || 0);
-    for (let i = 0; i < n; i++)
-        slots.push(Number(p.sl) || 0);
-} slots.sort((a, b) => a - b); if (slots.length < remaining)
-    return false; const total = spentSL(side) + firstSL + slots.slice(0, remaining).reduce((a, b) => a + b, 0); return total <= 23; }
-function canUse(side, p) { if (!night.started || night.pending || night.completed.length >= 5)
-    return false; if (!available[side].has(p.key) || countUsed(side, p.key) >= limit(side, p.key))
-    return false; const sl = Number(p.sl) || 0; return sl > 0 && spentSL(side) + sl <= 23 && legalCompletion(side, p.key, sl); }
-function expectedPoints(a, b, fmt) { let rows = playerRows(a.key, fmt), exact = rows.filter(r => oppKey(r) === b.key), similar = rows.filter(r => Number(r.opponentSL) === Number(b.sl) && b.sl); const get = r => fmt === 'EIGHT' ? Number(r.eightPoints ?? r.points) : Number(r.nineMatchPoints ?? r.points); const valid = arr => arr.filter(r => Number.isFinite(get(r))); let base = valid(similar), head = valid(exact); let neutral = fmt === 'EIGHT' ? 1.5 : 10; let weighted = neutral * 4, weight = 4; for (const r of base) {
-    weighted += get(r);
-    weight++;
-} for (const r of head) {
-    weighted += 2 * get(r);
-    weight += 2;
-} return { points: weighted / weight, exact: head.length, similar: base.length, headAvg: head.length ? head.reduce((a, r) => a + get(r), 0) / head.length : null }; }
-function futureMax(ours, theirs, fmt, ourSpent, theirSpent, remaining) { if (remaining <= 0)
-    return 0; const n = Math.min(remaining, ours.length, theirs.length); if (n < remaining)
-    return -Infinity; if (ours.length > 9 || theirs.length > 9)
-    return -Infinity; let best = -Infinity; const memo = new Map(); function rec(i, mask, used, ourSL, theirSL) { if (used === remaining)
-    return 0; if (i >= ours.length || ours.length - i < remaining - used)
-    return -Infinity; let key = [i, mask, used, ourSL, theirSL].join('|'); if (memo.has(key))
-    return memo.get(key); let score = rec(i + 1, mask, used, ourSL, theirSL); for (let j = 0; j < theirs.length; j++) {
-    if (mask & (1 << j))
-        continue;
-    let a = ours[i], b = theirs[j];
-    if (ourSpent + ourSL + a.sl > 23 || theirSpent + theirSL + b.sl > 23)
-        continue;
-    let future = rec(i + 1, mask | (1 << j), used + 1, ourSL + a.sl, theirSL + b.sl);
-    if (Number.isFinite(future))
-        score = Math.max(score, expectedPoints(a, b, fmt).points + future);
-} memo.set(key, score); return score; } return rec(0, 0, 0, 0, 0); }
-function remainingSlots(side, extra) { let used = new Map(); for (const m of night.completed)
-    used.set(m[side], (used.get(m[side]) || 0) + 1); if (night.pending)
-    used.set(night.pending[side], (used.get(night.pending[side]) || 0) + 1); if (extra)
-    used.set(extra, (used.get(extra) || 0) + 1); let out = []; for (const p of teamRoster(night[side + 'Team']))
-    if (available[side].has(p.key))
-        for (let k = used.get(p.key) || 0; k < limit(side, p.key); k++)
-            out.push({ ...p, sl: Number(p.sl) || 0 }); return out; }
-function rankCandidates() { const fmt = night.format, ours = teamRoster(night.ourTeam).filter(p => canUse('our', p)), target = teamRoster(night.theirTeam).find(p => p.key === $('putUp').value); if (!target || !canUse('their', target))
-    return []; let out = []; for (const p of ours) {
-    const e = expectedPoints(p, target, fmt), ourRest = remainingSlots('our', p.key), theirRest = remainingSlots('their', target.key), remaining = 4 - night.completed.length;
-    let future = futureMax(ourRest, theirRest, fmt, spentSL('our') + Number(p.sl), spentSL('their') + Number(target.sl), remaining);
-    if (!Number.isFinite(future))
-        continue;
-    out.push({ p, target, e, future, total: e.points + future });
-} return out.sort((a, b) => b.total - a.total).slice(0, 3); }
-function showNight() { if (night.started) {
-    $('nightState').textContent = `Night started · ${night.completed.length}/5 matches completed · Double plays locked: ${night.ourDouble || 'none'} / ${night.theirDouble || 'none'}`;
+function profileButton(id) { return `<button class="profile-button" data-profile="${esc(id)}">View Profile</button>`; }
+function renderSummary() {
+  const game=$('summaryFormat').value, period=$('summaryPeriod').value, session=latestSession(game), metric=$('barMetric').value;
+  const allowed=game==='EIGHT'?['win','matchpoints','rackwin']:['win','matchpoints','ballpoints'];
+  for(const o of $('barMetric').options) o.hidden=!allowed.includes(o.value);
+  if(!allowed.includes(metric)) { $('barMetric').value='win'; return renderSummary(); }
+  const ids=$('includeFormer').checked?allBpowKeys(game):currentKeys(game);
+  const members=players().filter(p=>ids.has(p.id));
+  const all=members.flatMap(p=>rowsFor(p.id,game));
+  const periodRows=period==='all'?all:all.filter(r=>r.session===session);
+  const s=stats(periodRows);
+  const points=game==='EIGHT'?s.eightPoints:s.nineMatch;
+  $('summaryMetrics').innerHTML=tiles([['Team Total Win Percentage',s.winPct==null?'—':fixed(s.winPct)+'%'],['Average Match Points',s.matches?fixed(points/s.matches,2):'—']]);
+  const metricName={win:'Win Percentage',matchpoints:'Average Match Points',rackwin:'Rack Win Percentage',ballpoints:'Ball Points per Match'};
+  const max=metric==='win'||metric==='rackwin'?100:metric==='matchpoints'?(game==='EIGHT'?3:20):75;
+  $('barTitle').textContent=`Player ${metricName[metric]} · Scale 0–${max}${metric==='win'||metric==='rackwin'?'%':''}`;
+  const value=rows=>{
+    const x=stats(rows);
+    if(!x.matches) return null;
+    return metric==='win'?x.winPct:metric==='rackwin'?x.rackPct:metric==='matchpoints'?(game==='EIGHT'?x.eightPoints:x.nineMatch)/x.matches:x.ninePoints/x.matches;
+  };
+  const bar=(v,gold)=>`<div class="bartrack"><div class="barfill ${gold?'gold':''}" style="width:${v==null?0:Math.min(100,100*v/max)}%"></div></div>`;
+  $('summaryBars').innerHTML=members.length?members.map(p=>{
+    const life=value(rowsFor(p.id,game)),now=value(rowsFor(p.id,game).filter(r=>r.session===session));
+    const show=v=>v==null?'—':fixed(v,metric==='win'||metric==='rackwin'?1:2)+(metric==='win'||metric==='rackwin'?'%':'');
+    return `<div class="barrow"><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div><div class="barcell">Current session <b>${show(now)}</b>${bar(now,false)}</div><div class="barcell">Lifetime <b>${show(life)}</b>${bar(life,true)}</div></div>`;
+  }).join(''):'<p class="empty">No players for this selection.</p>';
 }
-else
-    $('nightState').textContent = 'Setup mode: designate double-play players before starting. Each player may play once unless designated for a second appearance.'; let our = night.completed.reduce((a, m) => a + m.ourPoints, 0), their = night.completed.reduce((a, m) => a + m.theirPoints, 0); $('nightScore').innerHTML = cards([['Our team points', our], ['Opponent points', their], ['Completed matches', night.completed.length + '/5'], ['Our SL used', spentSL('our') + '/23']]); $('completedMatches').innerHTML = night.completed.length ? table(['#', 'Our player', 'Opponent', 'Score', 'Our SL', 'Opp. SL'], night.completed.map((m, i) => [i + 1, esc(m.ourName), esc(m.theirName), m.ourPoints + '–' + m.theirPoints, m.ourSL, m.theirSL])) : empty('No completed matches yet.'); $('pendingPair').textContent = night.pending ? night.pending.ourName + ' vs ' + night.pending.theirName : 'No matchup selected.'; for (const k of ['ourDouble', 'theirDouble', 'nightFormat', 'ourTeam', 'theirTeam'])
-    $(k).disabled = night.started; $('startNight').disabled = night.started; $('confirmPair').disabled = !night.started || !!night.pending; $('finishMatch').disabled = !night.pending; $('cancelPair').disabled = !night.pending; let theirs = teamRoster(night.theirTeam).filter(p => canUse('their', p)); options($('putUp'), theirs.map(p => [p.key, p.name])); }
-function nightRecommendations() { showNight(); if (!night.started) {
-    $('recommendations').innerHTML = '<p class="muted">Start the night to see recommendations.</p>';
-    return;
-} if (night.pending) {
-    $('recommendations').innerHTML = '<p class="muted">Record or cancel the pending matchup first.</p>';
-    return;
-} let ranked = rankCandidates(); $('recommendations').innerHTML = ranked.length ? '<div class="options">' + ranked.map((x, i) => `<div class="option"><small>OPTION ${i + 1}</small><b>${esc(x.p.name)}</b><p>SL ${esc(x.p.sl)} vs SL ${esc(x.target.sl)}</p><div class="score">${x.e.points.toFixed(2)} pts</div><small>Expected match points · ${x.e.exact} head-to-head / ${x.e.similar} same-SL records</small><p class="small">Future points estimate: ${x.future.toFixed(2)}<br>Combined: ${x.total.toFixed(2)}</p><button data-choose="${esc(x.p.key)}">Select</button></div>`).join('') + '</div>' : empty('No legal completion found. Check attendance, skill levels and the 23-Rule.'); }
-function choosePair(key) { let a = teamRoster(night.ourTeam).find(p => p.key === key), b = teamRoster(night.theirTeam).find(p => p.key === $('putUp').value); if (!a || !b || !canUse('our', a) || !canUse('their', b))
-    return alert('This pairing is not legal or available.'); night.pending = { our: a.key, their: b.key, ourName: a.name, theirName: b.name, ourSL: Number(a.sl), theirSL: Number(b.sl) }; saveNight(); nightRecommendations(); }
-function startNight() { if (!$('ourTeam').value || !$('theirTeam').value || $('ourTeam').value === $('theirTeam').value)
-    return alert('Select two different teams.'); night = { started: true, ourTeam: $('ourTeam').value, theirTeam: $('theirTeam').value, format: $('nightFormat').value, ourDouble: $('ourDouble').value, theirDouble: $('theirDouble').value, completed: [], pending: null }; saveNight(); nightRecommendations(); }
-function finishNightMatch() { const m = night.pending; if (!m)
-    return; const a = Number($('ourPoints').value), b = Number($('theirPoints').value); if (!Number.isInteger(a) || !Number.isInteger(b))
-    return alert('Enter whole-number match points.'); if (night.format === 'EIGHT' && ![[3, 0], [2, 0], [2, 1], [1, 2], [0, 2], [0, 3]].some(([x, y]) => x === a && y === b))
-    return alert('Invalid 8-ball match points.'); if (night.format === 'NINE' && (a + b !== 20 || Math.min(a, b) < 0 || Math.max(a, b) > 20 || Math.min(a, b) > 8))
-    return alert('9-ball points must sum to 20, with the losing side 0–8.'); night.completed.push({ ...m, ourPoints: a, theirPoints: b }); night.pending = null; saveNight(); nightRecommendations(); }
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('.page').forEach(p => p.classList.toggle('hidden', p.id !== b.dataset.tab)); if (b.dataset.tab === 'players' && profileId)
-    closeProfile(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
-$('barMetric').onchange = renderSummary;
-$('showRetired').onchange = renderSummary;
-$('profileSession').onchange = () => { if (profileId)
-    openProfile(profileId); };
-$('summaryFormat').onchange = renderSummary;
-$('summarySession').onchange = renderSummary;
-$('mobileGame').onchange = applyMobileGame;
-$('directory').addEventListener('click', e => { const b = e.target.closest('button[data-profile]'); if (b)
-    openProfile(b.dataset.profile); });
-$('backToPlayers').onclick = closeProfile;
-for (const k of ['ourTeam', 'theirTeam'])
-    $(k).addEventListener('change', () => { lastTeamPair = ''; buildAvailability(); calculatePlanner(); });
-for (const k of ['ourAvailable', 'theirAvailable'])
-    $(k).addEventListener('change', e => { if (e.target.matches('input[type=checkbox]')) {
-        const set = available[e.target.dataset.side];
-        e.target.checked ? set.add(e.target.value) : set.delete(e.target.value);
-        buildAvailability();
-        calculatePlanner();
-    } });
-$('putUp').onchange = calculatePlanner;
-$('calculate').onclick = calculatePlanner;
-$('search').oninput = directory;
-$('directoryFormat').onchange = directory;
-for (const k of ['anPlayer', 'anFormat', 'anOpponent', 'anSkill'])
-    $(k).onchange = matchup;
-$('file').onchange = async (e) => { const f = e.target.files[0]; if (!f)
-    return; try {
-    let count = merge(JSON.parse(await f.text()));
-    $('importStatus').textContent = `Merged ${count} matches. ${db.records.length} individual records available. Download merged website JSON and commit as data/players.json for public visitors.`;
-    render();
+function recordLabel(id,game) { const s=stats(rowsFor(id,game));return s.matches?`${s.wins}-${s.losses} (${fixed(s.winPct)}%)`:'—'; }
+function renderDirectory() {
+  const q=$('playerSearch').value.toLowerCase(),game=$('directoryFormat').value;
+  const list=players().filter(p=>p.name?.toLowerCase().includes(q)&&(game==='all'||rowsFor(p.id,game).length));
+  $('directory').innerHTML=table(['Player','8-ball (W-L)','9-ball (W-L)'],list.map(p=>[
+    `<div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div>`,esc(recordLabel(p.id,'EIGHT')),esc(recordLabel(p.id,'NINE'))
+  ]),true);
 }
-catch (err) {
-    $('importStatus').textContent = 'Import failed: ' + err.message;
-} e.target.value = ''; };
-$('download').onclick = () => { let blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'players.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-$('clear').onclick = () => { if (!confirm('Clear imported data from this browser?'))
-    return; db = { schemaVersion: 2, teams: [], records: [] }; localStorage.removeItem(KEY); profileId = null; render(); $('importStatus').textContent = 'Local data cleared.'; };
-$('saveTeam').onclick = () => { let v = $('currentTeam').value.trim(); if (!/^\d+$/.test(v))
-    return alert('Enter a numeric team ID'); teamId = v; localStorage.setItem(TEAM, v); render(); };
-let matchupUnlocked = false;
-function setMatchupLock(open) { matchupUnlocked = open; $('matchupGate').classList.toggle('hidden', open); $('matchupBody').classList.toggle('hidden', !open); }
-$('unlockMatchups').onclick = () => { if ($('matchupPassword').value === 'BPOW') {
-    setMatchupLock(true);
-    $('matchupPassword').value = '';
-    $('matchupError').textContent = '';
+function filteredProfileRows(game) {
+  const session=$('profileSession').value,sl=$('profileSL').value,opponent=$('profileOpponent').value;
+  return rowsFor(selectedPlayer,game).filter(r=>(session==='all'||r.session===session)&&(sl==='all'||String(r.opponentSL)===sl)&&(opponent==='all'||opponentKey(r)===opponent));
 }
-else
-    $('matchupError').textContent = 'Incorrect password.'; };
-$('matchupPassword').onkeydown = e => { if (e.key === 'Enter')
-    $('unlockMatchups').click(); };
-$('lockMatchups').onclick = () => setMatchupLock(false);
-setMatchupLock(false);
-$('startNight').onclick = startNight;
-$('resetNight').onclick = () => { if (!confirm('Reset the night and clear all recorded matches?'))
-    return; night = { started: false, ourTeam: '', theirTeam: '', format: 'EIGHT', ourDouble: '', theirDouble: '', completed: [], pending: null }; saveNight(); updateDoubleOptions(); nightRecommendations(); };
-$('calculate').onclick = nightRecommendations;
-$('confirmPair').onclick = () => { const top = rankCandidates()[0]; if (top)
-    choosePair(top.p.key); };
-$('recommendations').onclick = e => { const b = e.target.closest('[data-choose]'); if (b)
-    choosePair(b.dataset.choose); };
-$('finishMatch').onclick = finishNightMatch;
-$('cancelPair').onclick = () => { night.pending = null; saveNight(); nightRecommendations(); };
-for (const k of ['ourTeam', 'theirTeam'])
-    $(k).addEventListener('change', () => { updateDoubleOptions(); nightRecommendations(); });
-for (const k of ['ourDouble', 'theirDouble', 'nightFormat'])
-    $(k).addEventListener('change', () => { syncNight(); nightRecommendations(); });
-$('putUp').addEventListener('change', nightRecommendations);
-for (const k of ['ourAvailable', 'theirAvailable'])
-    $(k).addEventListener('change', nightRecommendations);
-(async () => { try {
-    const saved = localStorage.getItem(KEY);
-    if (saved)
-        db = JSON.parse(saved);
+function updateProfileOptions() {
+  const period=$('profileSession').value;
+  const available=rowsFor(selectedPlayer).filter(r=>period==='all'||r.session===period);
+  const skills=unique(available.map(r=>r.opponentSL).filter(v=>v!==''&&v!=null)).sort((a,b)=>Number(a)-Number(b));
+  options($('profileSL'),[['all','All skill levels'],...skills.map(x=>[String(x),'SL '+x])]);
+  // Only actual opponents, sorted alphabetically. Do not narrow this list by the SL filter.
+  const opponentMap=new Map(available.filter(r=>r.opponent).map(r=>[opponentKey(r),r.opponent]));
+  options($('profileOpponent'),[['all','All opponents'],...[...opponentMap].sort((a,b)=>a[1].localeCompare(b[1]))]);
 }
-catch { } try {
-    const res = await fetch('./data/players.json', { cache: 'no-store' });
-    if (res.ok) {
-        merge(await res.json());
-        $('importStatus').textContent = 'Loaded shared data/players.json.';
-    }
+function matchHistory(rows,game) {
+  return rows.length?table(['Date','Opponent','Opp. SL','Result',game==='EIGHT'?'Racks won':'Ball points',game==='EIGHT'?'Racks lost':'Opp. ball points','Match points'],
+    rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(r=>[
+      esc(r.date),esc(r.opponent),esc(r.opponentSL),esc(r.result),esc(game==='EIGHT'?r.racksWon:r.nineBallPoints),
+      esc(game==='EIGHT'?r.racksLost:r.opponentNineBallPoints),esc(game==='EIGHT'?r.eightPoints:r.nineMatchPoints??r.points)
+    ])):'<p class="empty">No matching history.</p>';
 }
-catch { } render(); })();
-
-  
-  </script>
- </body>
+function skillBreakdown(rows,game) {
+  const groups=new Map();
+  for(const r of rows) { const sl=String(r.opponentSL??'Unknown');if(!groups.has(sl))groups.set(sl,[]);groups.get(sl).push(r); }
+  return table(['Opp. SL','Matches','W-L','Win %','Avg points',game==='EIGHT'?'Rack win %':'Ball points/match'],
+    [...groups].sort((a,b)=>Number(a[0])-Number(b[0])).map(([sl,rs])=>{
+      const s=stats(rs);return[esc(sl),s.matches,`${s.wins}-${s.losses}`,s.winPct==null?'—':fixed(s.winPct)+'%',fixed((game==='EIGHT'?s.eightPoints:s.nineMatch)/s.matches,2),game==='EIGHT'?(s.rackPct==null?'—':fixed(s.rackPct)+'%'):fixed(s.ninePoints/s.matches,1)];
+    }));
+}
+function renderProfileGame(game) {
+  const rows=filteredProfileRows(game),s=stats(rows),den=s.matches||1;
+  const combined=game==='EIGHT'?[['Racks won / lost',`${s.racks} / ${s.lostRacks}`],['Rack win %',s.rackPct==null?'—':fixed(s.rackPct)+'%'],['Avg match points · Player / Opp.',`${fixed(s.eightPoints/den,2)} / ${fixed(s.oppEight/den,2)}`]]:
+    [['Ball points · Player / Opp.',`${s.ninePoints} / ${s.oppNine}`],['Ball points per match',fixed(s.ninePoints/den,1)],['Avg match points · Player / Opp.',`${fixed(s.nineMatch/den,2)} / ${fixed(s.oppNineMatch/den,2)}`]];
+  const opponent=$('profileOpponent').value,skill=$('profileSL').value;
+  const distinctSL=unique(rows.map(r=>String(r.opponentSL??'Unknown')));
+  const showBreakdown=(opponent==='all'&&skill==='all')||(opponent!=='all'&&skill==='all'&&distinctSL.length>1);
+  return `<div class="game-panel" data-game="${game}"><h3>${game==='EIGHT'?'8-Ball':'9-Ball'}</h3>
+    ${tiles([['Total Matches',s.matches],['Wins / Losses',`${s.wins} / ${s.losses}`],['Win %',s.winPct==null?'—':fixed(s.winPct)+'%']])}
+    ${tiles(combined,'stattiles')}
+    ${showBreakdown?`<h3>By Opponent Skill Level</h3><div class="tablewrap">${skillBreakdown(rows,game)}</div>`:''}
+    <h3>Match History</h3><div class="tablewrap">${matchHistory(rows,game)}</div></div>`;
+}
+function renderProfile() {
+  if(!selectedPlayer) return;
+  $('profileColumns').innerHTML=renderProfileGame('EIGHT')+renderProfileGame('NINE');
+  const chosen=$('mobileGame').value;
+  document.querySelectorAll('.game-panel').forEach(p=>p.classList.toggle('mobile-hidden',p.dataset.game!==chosen));
+}
+function openProfile(id) {
+  if(selectedPlayer!==id) {
+    selectedPlayer=id;
+    options($('profileSession'),[['all','Lifetime'],...unique(rowsFor(id).map(r=>r.session).filter(Boolean)).sort().reverse().map(x=>[x,x])],'all');
+    $('profileSL').value='all';$('profileOpponent').value='all';
+  }
+  const player=players().find(p=>p.id===id);
+  if(!player)return;
+  $('profileTitle').textContent=player.name+' · Player Profile';
+  updateProfileOptions();renderProfile();
+  $('directoryPanel').classList.add('hidden');$('profilePanel').classList.remove('hidden');
+}
+function showTab(tab) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==tab));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  window.scrollTo(0,0);
+}
+function merge(data) {
+  if(!Array.isArray(data.records)||!Array.isArray(data.teams))throw Error('Expected JSON containing records and teams arrays.');
+  const teams=new Map(db.teams.map(t=>[String(t.id),t]));
+  for(const t of data.teams)teams.set(String(t.id),{...teams.get(String(t.id)),...t});
+  const matches=new Map();
+  for(const r of db.records) {const k=String(r.matchId);if(!matches.has(k))matches.set(k,[]);matches.get(k).push(r);}
+  const updates=new Map();
+  for(const r of data.records) {const k=String(r.matchId);if(!updates.has(k))updates.set(k,[]);updates.get(k).push(r);}
+  for(const [id,rows] of updates)matches.set(id,rows);
+  db={schemaVersion:2,teams:[...teams.values()],records:[...matches.values()].flat()};
+  localStorage.setItem(STORAGE,JSON.stringify(db));
+  return updates.size;
+}
+function render() {renderSummary();renderDirectory();if(selectedPlayer)renderProfile();renderPlanner();}
+// The planner is deliberately isolated from the profile and summary interfaces.
+let night={started:false,completed:[],pending:null,ourDouble:'',theirDouble:'',ourTeam:'',theirTeam:'',game:'EIGHT'};
+try{night={...night,...JSON.parse(localStorage.getItem('bpow-night')||'{}')}}catch{}
+let attendance={our:new Set(),their:new Set()},attendancePair='';
+const saveNight=()=>localStorage.setItem('bpow-night',JSON.stringify(night));
+function teamList() {return db.teams.filter(t=>t.id!=null).map(t=>[String(t.id),t.name||String(t.id)]);}
+function teamRoster(team) {
+  const map=new Map();
+  for(const r of db.records)if(String(r.teamId)===String(team))map.set(key(r),{id:key(r),name:r.player,sl:Number(r.playerSL)||0});
+  return [...map.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+}
+function used(side,id) {return night.completed.filter(m=>m[side]===id).length+Number(night.pending?.[side]===id);}
+function limit(side,id) {return night[side+'Double']===id?2:1;}
+function slSpent(side) {return night.completed.reduce((a,m)=>a+m[side+'SL'],0)+(night.pending?.[side+'SL']||0);}
+function canUse(side,p) {return attendance[side].has(p.id)&&used(side,p.id)<limit(side,p.id)&&p.sl>0&&slSpent(side)+p.sl<=23;}
+function expected(a,b) {
+  const rows=rowsFor(a.id,night.game),similar=rows.filter(r=>Number(r.opponentSL)===b.sl),direct=rows.filter(r=>opponentKey(r)===b.id);
+  const pts=r=>number(night.game==='EIGHT'?r.eightPoints:r.nineMatchPoints??r.points);
+  const neutral=night.game==='EIGHT'?1.5:10;
+  return {value:(4*neutral+similar.reduce((s,r)=>s+pts(r),0)+2*direct.reduce((s,r)=>s+pts(r),0))/(4+similar.length+2*direct.length),direct:direct.length,similar:similar.length};
+}
+function renderPlanner() {
+  const list=teamList();options($('ourTeam'),list,night.ourTeam||teamIds.EIGHT);
+  options($('theirTeam'),list.filter(x=>x[0]!==$('ourTeam').value),night.theirTeam);
+  const pair=$('ourTeam').value+'|'+$('theirTeam').value;
+  if(pair!==attendancePair) {attendancePair=pair;attendance.our=new Set(teamRoster($('ourTeam').value).map(p=>p.id));attendance.their=new Set(teamRoster($('theirTeam').value).map(p=>p.id));}
+  for(const side of ['our','their']) {
+    const roster=teamRoster($(side==='our'?'ourTeam':'theirTeam').value);
+    options($(side+'Double'),[['','None'],...roster.map(p=>[p.id,p.name])],night[side+'Double']);
+    $(side+'Available').innerHTML=roster.map(p=>`<label class="checkrow"><input type="checkbox" data-side="${side}" value="${esc(p.id)}" ${attendance[side].has(p.id)?'checked':''}>${esc(p.name)} (SL ${p.sl})</label>`).join('');
+  }
+  $('nightFormat').value=night.game;
+  for(const id of ['ourTeam','theirTeam','ourDouble','theirDouble','nightFormat'])$(id).disabled=night.started;
+  $('startNight').disabled=night.started;
+  $('nightStatus').textContent=night.started?`Night started · ${night.completed.length}/5 completed · double-play selections locked`:'Select teams and double-play players before starting.';
+  $('nightScore').innerHTML=tiles([['Our points',night.completed.reduce((a,m)=>a+m.ourPoints,0)],['Their points',night.completed.reduce((a,m)=>a+m.theirPoints,0)],['Matches completed',night.completed.length+'/5'],['Our SL used',slSpent('our')+'/23']]);
+  $('completed').innerHTML=table(['Our player','Opponent','Score'],night.completed.map(m=>[esc(m.ourName),esc(m.theirName),`${m.ourPoints}-${m.theirPoints}`]));
+  options($('putUp'),teamRoster($('theirTeam').value).filter(p=>canUse('their',p)).map(p=>[p.id,p.name]));
+  $('pending').textContent=night.pending?night.pending.ourName+' vs '+night.pending.theirName:'None selected';
+  $('finishMatch').disabled=!night.pending;$('cancelMatch').disabled=!night.pending;
+}
+function recommendations() {
+  if(!night.started||night.pending)return $('recommendations').innerHTML='<p class="muted">Start the night or finish the current matchup first.</p>';
+  const opp=teamRoster(night.theirTeam).find(p=>p.id===$('putUp').value);
+  if(!opp)return $('recommendations').innerHTML='<p class="muted">Select an available opponent.</p>';
+  const candidates=teamRoster(night.ourTeam).filter(p=>canUse('our',p)).map(p=>({p,score:expected(p,opp)})).sort((a,b)=>b.score.value-a.score.value).slice(0,3);
+  $('recommendations').innerHTML=candidates.map((x,i)=>`<div class="recommendation"><span>Option ${i+1}</span><strong>${esc(x.p.name)}</strong><p>SL ${x.p.sl} · ${fixed(x.score.value,2)} expected points</p><p class="small muted">${x.score.direct} head-to-head · ${x.score.similar} same-SL matches</p><button data-select="${esc(x.p.id)}">Select</button></div>`).join('');
+}
+function choose(id) {
+  const a=teamRoster(night.ourTeam).find(p=>p.id===id),b=teamRoster(night.theirTeam).find(p=>p.id===$('putUp').value);
+  if(!a||!b||!canUse('our',a)||!canUse('their',b))return alert('Unavailable or illegal matchup.');
+  night.pending={our:a.id,their:b.id,ourName:a.name,theirName:b.name,ourSL:a.sl,theirSL:b.sl};saveNight();renderPlanner();
+}
+function recordResult() {
+  if(!night.pending)return;
+  const a=Number($('ourPoints').value),b=Number($('theirPoints').value);
+  const valid=night.game==='EIGHT'?[[3,0],[2,0],[2,1],[1,2],[0,2],[0,3]].some(([x,y])=>a===x&&b===y):a+b===20&&Math.min(a,b)<=8&&Math.min(a,b)>=0;
+  if(!valid)return alert('Invalid match-point score for this game.');
+  night.completed.push({...night.pending,ourPoints:a,theirPoints:b});night.pending=null;saveNight();renderPlanner();recommendations();
+}
+function wire() {
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  $('summaryFormat').onchange=renderSummary;$('summaryPeriod').onchange=renderSummary;$('barMetric').onchange=renderSummary;$('includeFormer').onchange=renderSummary;
+  $('summaryBars').onclick=e=>{const b=e.target.closest('[data-profile]');if(b){showTab('players');openProfile(b.dataset.profile);}};
+  $('directory').onclick=e=>{const b=e.target.closest('[data-profile]');if(b)openProfile(b.dataset.profile);};
+  $('playerSearch').oninput=renderDirectory;$('directoryFormat').onchange=renderDirectory;
+  $('backPlayers').onclick=()=>{selectedPlayer=null;$('profilePanel').classList.add('hidden');$('directoryPanel').classList.remove('hidden');};
+  $('profileSession').onchange=()=>{updateProfileOptions();renderProfile();};
+  $('profileSL').onchange=renderProfile;$('profileOpponent').onchange=renderProfile;$('mobileGame').onchange=renderProfile;
+  $('unlock').onclick=()=>{if($('gatePassword').value==='BPOW'){$('matchGate').classList.add('hidden');$('matchBody').classList.remove('hidden');$('gatePassword').value='';}else $('gateMessage').textContent='Incorrect password.';};
+  $('gatePassword').onkeydown=e=>{if(e.key==='Enter')$('unlock').click();};
+  $('lock').onclick=()=>{$('matchGate').classList.remove('hidden');$('matchBody').classList.add('hidden');};
+  $('upload').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const n=merge(JSON.parse(await file.text()));$('importStatus').textContent=`Merged ${n} matches. Download merged JSON to publish shared updates.`;render();}catch(err){$('importStatus').textContent=err.message;}e.target.value='';};
+  $('export').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='players.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  $('clearData').onclick=()=>{if(!confirm('Clear local imported data?'))return;db={schemaVersion:2,teams:[],records:[]};localStorage.removeItem(STORAGE);render();};
+  $('saveTeams').onclick=()=>{teamIds={EIGHT:$('currentEight').value.trim(),NINE:$('currentNine').value.trim()};localStorage.setItem('bpow-team-ids',JSON.stringify(teamIds));render();};
+  $('startNight').onclick=()=>{night={started:true,completed:[],pending:null,ourTeam:$('ourTeam').value,theirTeam:$('theirTeam').value,ourDouble:$('ourDouble').value,theirDouble:$('theirDouble').value,game:$('nightFormat').value};saveNight();renderPlanner();};
+  $('resetNight').onclick=()=>{if(!confirm('Reset the night?'))return;night={started:false,completed:[],pending:null,ourTeam:'',theirTeam:'',ourDouble:'',theirDouble:'',game:'EIGHT'};saveNight();renderPlanner();};
+  for(const id of ['ourTeam','theirTeam','ourDouble','theirDouble','nightFormat'])$(id).onchange=()=>{if(!night.started){night.ourTeam=$('ourTeam').value;night.theirTeam=$('theirTeam').value;night.ourDouble=$('ourDouble').value;night.theirDouble=$('theirDouble').value;night.game=$('nightFormat').value;saveNight();}renderPlanner();};
+  for(const side of ['our','their'])$(side+'Available').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?attendance[side].add(e.target.value):attendance[side].delete(e.target.value);renderPlanner();}};
+  $('recommend').onclick=recommendations;$('recommendations').onclick=e=>{const b=e.target.closest('[data-select]');if(b)choose(b.dataset.select);};
+  $('finishMatch').onclick=recordResult;$('cancelMatch').onclick=()=>{night.pending=null;saveNight();renderPlanner();};
+}
+async function init() {
+  wire();$('currentEight').value=teamIds.EIGHT;$('currentNine').value=teamIds.NINE;
+  try{const saved=localStorage.getItem(STORAGE);if(saved)db=JSON.parse(saved);}catch{}
+  try{const response=await fetch('./data/players.json',{cache:'no-store'});if(response.ok)merge(await response.json());}catch{}
+  render();
+}
+init();
+</script>
+</body>
 </html>
