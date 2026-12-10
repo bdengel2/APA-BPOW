@@ -255,6 +255,17 @@
       #matchups .step { gap: 9px; }
       #matchups .action-grid { grid-template-columns: 1fr; }
     }
+
+    /* BPOW membership remains visible regardless of sorting. */
+    .bpow-player { background: #fff5ee !important; }
+    .bpow-player td:first-child { box-shadow: inset 4px 0 0 #d94037; }
+    .bpow-indicator { font-size: 10px; font-weight: 800; letter-spacing: .035em; color: #a12e29; border: 1px solid #d6a5a1; padding: 3px 5px; }
+    .profile-teams { margin: 12px 0 18px; border-top: 2px solid #222; border-bottom: 1px solid #ddd; padding: 15px 0; }
+    .team-history { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }
+    .team-history strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #555; }
+    .team-history p { margin: 8px 0 0; line-height: 1.8; font-weight: 650; }
+    .team-session { font-size: 12px; color: #777; font-weight: 400; }
+    @media(max-width:720px) { .team-history { grid-template-columns: 1fr; gap: 12px; } }
   </style>
 </head>
 <body>
@@ -296,6 +307,7 @@
     </div>
     <div class="panel hidden" id="profilePanel">
       <div class="toolbar"><h2 id="profileTitle" style="margin:0;flex:1">Player Profile</h2><button id="backPlayers">Back to Players</button></div>
+      <div id="profileTeams" class="profile-teams"></div>
       <div class="filterrow">
         <label >Statistical Period <select id="profileSession"><option value="all">Lifetime</option></select></label>
         <label>Opponent Skill Level <select id="profileSL"><option value="all">All Skill Levels</option></select></label>
@@ -397,8 +409,16 @@ let teamIds = JSON.parse(localStorage.getItem('bpow-team-ids') || '{"EIGHT":"130
 let selectedPlayer = null;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 const number = value => Number(value) || 0;
-const key = row => String(row.memberId || row.memberNumber || row.playerId || row.player || '');
-const opponentKey = row => String(row.opponentMemberId || row.opponent || '');
+// A player can have a different APA player/member ID in different sessions.
+// Group by normalized full name for display and lifetime statistics. Raw IDs remain in JSON.
+// NOTE: Two genuinely different people sharing a name would need a manual exception.
+function normalizePlayerName(name) {
+  return String(name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
+}
+const key = row => row.player ? 'name:' + normalizePlayerName(row.player)
+  : String(row.memberId || row.memberNumber || row.playerId || '');
+const opponentKey = row => row.opponent ? 'name:' + normalizePlayerName(row.opponent)
+  : String(row.opponentMemberId || '');
 const rowsFor = (id, game='all') => db.records.filter(r => key(r) === id && (game === 'all' || r.format === game));
 const unique = values => [...new Set(values)];
 function stats(rows) {
@@ -500,7 +520,7 @@ function renderSummary() {
     [game==='EIGHT'?'Rack Win %':'Ball Pts/Match','secondary']];
   const formatPercent=v=>v==null?'—':fixed(v,1)+'%';
   $('summaryTable').innerHTML=`<table><thead><tr>${heads.map(([label,field])=>`<th>${sortHeader(label,field,'summary')}</th>`).join('')}</tr></thead><tbody>`+
-    summaryRows.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div></td>`+
+    summaryRows.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${p.current?'<span class="bpow-indicator">BPOW</span>':''}${profileButton(p.id)}</div></td>`+
       `<td>${p.matches}</td><td>${p.wins}</td><td>${p.losses}</td><td>${formatPercent(p.winPct)}</td>`+
       `<td>${p.avgPoints==null?'—':fixed(p.avgPoints,2)}</td><td>${p.secondary==null?'—':game==='EIGHT'?formatPercent(p.secondary):fixed(p.secondary,1)}</td></tr>`).join('')+
     '</tbody></table>';
@@ -523,7 +543,7 @@ function renderDirectory() {
       };
     });
   const state=sortState.players;
-  list.sort((a,b)=>Number(b.current)-Number(a.current)||compareRows(a,b,state.field,state.dir)||a.name.localeCompare(b.name));
+  list.sort((a,b)=>(directorySortTouched?0:Number(b.current)-Number(a.current))||compareRows(a,b,state.field,state.dir)||a.name.localeCompare(b.name));
   const head=[
     ['Player','name'],['Skill Level','skill'],
     ['8-Ball Total Matches','eightMatches'],['8-Ball Win %','eightPct'],
@@ -531,7 +551,7 @@ function renderDirectory() {
   ];
   const pct=v=>v==null?'—':fixed(v,1)+'%';
   $('directory').innerHTML='<table><thead><tr>'+head.map(([name,field])=>`<th>${sortHeader(name,field,'players')}</th>`).join('')+'</tr></thead><tbody>'+list.map(p=>
-    `<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div></td>`+
+    `<tr class="${p.current?'bpow-player':''}"><td><div class="namecell"><strong>${esc(p.name)}</strong>${p.current?'<span class="bpow-indicator">BPOW</span>':''}${profileButton(p.id)}</div></td>`+
     `<td>${esc(p.skill)}</td><td>${p.eightMatches}</td><td>${pct(p.eightPct)}</td>`+
     `<td>${p.nineMatches}</td><td>${pct(p.ninePct)}</td></tr>`
   ).join('')+'</tbody></table>';
@@ -583,6 +603,27 @@ function renderProfile() {
   const chosen=$('mobileGame').value;
   document.querySelectorAll('.game-panel').forEach(p=>p.classList.toggle('mobile-hidden',p.dataset.game!==chosen));
 }
+function playerTeamHistory(id) {
+  const grouped=new Map();
+  for(const r of rowsFor(id)) {
+    if(!r.teamId)continue;
+    const k=String(r.teamId)+'|'+String(r.session||'');
+    const previous=grouped.get(k);
+    if(!previous||String(r.date)>String(previous.date))grouped.set(k,{id:String(r.teamId),name:r.team||'Team '+r.teamId,session:r.session||'Unknown Session',date:r.date||'',format:r.format});
+  }
+  return [...grouped.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
+function renderPlayerTeamInfo(id) {
+  const history=playerTeamHistory(id);
+  const activeIds=new Set([String(teamIds.EIGHT),String(teamIds.NINE)]);
+  const current=history.filter(t=>activeIds.has(t.id));
+  const others=history.filter(t=>!activeIds.has(t.id));
+  const format=t=>`${esc(t.name)} <span class="team-session">${esc(t.session)} · ${t.format==='EIGHT'?'8-Ball':'9-Ball'}</span>`;
+  $('profileTeams').innerHTML=history.length
+    ? `<div class="team-history"><div><strong>Current BPOW Team</strong><p>${current.length?current.map(format).join('<br>'):'Not on the current BPOW roster'}</p></div>`+
+      `<div><strong>Other Teams / Previous Sessions</strong><p>${others.length?others.map(format).join('<br>'):'No other team history in the imported data'}</p></div></div>`
+    : '<p class="muted">No team history available in the imported data.</p>';
+}
 function openProfile(id) {
   if(selectedPlayer!==id) {
     selectedPlayer=id;
@@ -592,6 +633,7 @@ function openProfile(id) {
   const player=players().find(p=>p.id===id);
   if(!player)return;
   $('profileTitle').textContent=player.name+' · Player Profile';
+  renderPlayerTeamInfo(id);
   updateProfileOptions();renderProfile();
   $('directoryPanel').classList.add('hidden');$('profilePanel').classList.remove('hidden');
 }
