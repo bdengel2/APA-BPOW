@@ -391,12 +391,27 @@
       #profileColumns .stattiles, #profileColumns .metrics { grid-template-columns: 1fr; }
       .toolbar input, .toolbar select { max-width: 100%; }
     }
+
+    /* One clear action color. Numbered steps remain charcoal. */
+    #matchups #blindRecommend { background: #267da9 !important; border-color: #267da9 !important; color: #fff !important; }
+    #matchups #blindRecommend:hover { background: #1b6083 !important; }
+    .busy-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 12px; background: rgba(255,255,255,.80); }
+    .busy-overlay.hidden { display: none !important; }
+    .busy-ball { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 30% 24%,#696969 0%,#171717 50%,#050505 100%); display: grid; place-items: center; box-shadow: 0 3px 12px #0004; animation: poolspin .75s linear infinite; }
+    .busy-ball span { width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #111; font: 800 18px Arial,sans-serif; display: grid; place-items: center; }
+    .busy-overlay p { color: #222; font: 700 13px Arial,sans-serif; }
+    @keyframes poolspin { to { transform: rotate(360deg); } }
+    @media(prefers-reduced-motion:reduce) { .busy-ball { animation: none; } }
+    .collector-busy { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-size: 13px; font-weight: 700; }
+    .collector-busy.hidden { display: none !important; }
+    .collector-busy .busy-ball { width: 34px; height: 34px; flex: 0 0 34px; }
+    .collector-busy .busy-ball span { width: 19px; height: 19px; font-size: 12px; }
   </style>
 </head>
 <body>
 <header>
   <h1>Big Pitcher of Water</h1>
-  <p>APA Pool League · Chicago</p>
+  <p>Chicago, Illinois</p>
   <nav>
     <button data-tab="summary" class="active">Team Summary</button>
     <button data-tab="players">Players</button>
@@ -432,7 +447,7 @@
     </div>
     <div class="panel hidden" id="profilePanel">
       <div class="toolbar"><h2 id="profileTitle" style="margin:0;flex:1">Player Profile</h2><button id="backPlayers">Back to Players</button></div>
-      <div class="profile-teams"><label for="profileTeam">Teams / Sessions</label><select id="profileTeam"><option value="all">All Teams and Sessions</option></select></div>
+      <div class="profile-teams"><label for="profileTeam">Teams</label><select id="profileTeam"><option value="all">All Teams</option></select></div>
       <div class="filterrow">
         <label >Statistical Period <select id="profileSession"><option value="all">Lifetime</option></select></label>
         <label>Opponent Skill Level <select id="profileSL"><option value="all">All Skill Levels</option></select></label>
@@ -458,7 +473,7 @@
     <div class="panel methodology">
       <p class="eyebrow">MATCHUP MODEL / METHODOLOGY</p>
       <h2>How the Matchup Model Works</h2>
-      <p>The model estimates match points for a BPOW player against an available opponent. It uses four measurements: direct history, recent form, skill-level history, and overall results. It then checks possible future pairings. These are decision-support estimates, not probabilities of winning.</p>
+      <p>The model compares available BPOW players using four things: previous matches against that opponent, recent results, performance against that skill level, and overall results. It also considers which players may be useful later. Higher scores mean better estimated team match-point returns, not guaranteed wins.</p>
       <h3>1. Variables and Units</h3>
       <div class="formula">Max Points (M) = maximum match points (3 for 8-Ball; 20 for 9-Ball)<br>
         Baseline (B) = neutral baseline (1.5 for 8-Ball; 10 for 9-Ball)<br>
@@ -472,13 +487,13 @@
       <p>Match points are used instead of racks or ball points because the optimizer's goal is to maximize team match points. All four performance measures are converted to a 0–1 scale before combining them.</p>
       <h3>2. Historical Performance</h3>
       <div class="formula">A = (P + 4B) / (n + 4)<br>D = A<sub>direct</sub> / M<br>S = A<sub>skill</sub> / M<br>O = A<sub>overall</sub> / M</div>
-      <p>The value 4 represents four hypothetical matches at the neutral baseline. This prevents a single unusually good or bad match from dominating the estimate. Direct results use the named opponent; skill results use opponents at the same skill level; overall results use every collected match for that player and game.</p>
+      <p>The four baseline matches are a safety cushion. They stop one unusually good or bad result from controlling the estimate. Direct results use the named opponent; skill results use opponents at the same skill level; overall results use every collected match for that player and game.</p>
       <h3>3. Recent Form</h3>
       <div class="formula">R = average points in the last min(5, n) matches<br>C = career average match points<br>Δ = R − C<br>H = clamp((B + Δ) / M, 0, 1)</div>
-      <p>The most recent five matches measure whether the player has been outperforming or underperforming their usual results. If fewer than five exist, all available matches are used. The adjustment is anchored to the neutral baseline so a recent hot streak doesn't become the entire forecast.</p>
+      <p>The last five matches show whether the player has been earning more or fewer points than usual. If fewer than five exist, all available matches are used. The adjustment is anchored to the neutral baseline so a recent hot streak doesn't become the entire forecast.</p>
       <h3>4. Blind Put-Up</h3>
       <div class="formula">E<sub>blind</sub> = M(0.10D + 0.40H + 0.30S + 0.20O)</div>
-      <p>When the opponent hasn't selected a player, recent form gets the most weight (40%), followed by skill-level performance (30%), overall performance (20%), and direct records (10%). This gives priority to players performing well now while still checking their suitability against the remaining roster. The model averages this result across all available opponents.</p>
+      <p>Before the opponent selects a player, recent form gets the most weight (40%), followed by skill-level performance (30%), overall performance (20%), and direct records (10%). This gives priority to players performing well now while still checking their suitability against the remaining roster. The model averages this result across all available opponents.</p>
       <h3>5. Counter-Throw</h3>
       <div class="formula">E<sub>counter</sub> = M(0.45D + 0.25H + 0.20S + 0.10O)</div>
       <p>Once an opposing player is known, direct head-to-head results become most relevant (45%). Recent form contributes 25%, skill-level history 20%, and overall performance 10%. Small direct samples are moderated by the four-match baseline described above.</p>
@@ -513,7 +528,8 @@
 12783064</textarea></label>
           <label>APA Authorization Header Value<input type="password" id="collectorAuth" autocomplete="off" placeholder="Your current APA authorization value"><small>Do not share or commit this value. It is used only for the APA request.</small></label>
         </div>
-        <p id="collectorStatus" class="callout">Ready. This collection will discover every team BPOW faced in each selected session, then retrieve those teams' full schedules and match results. It may take several minutes.</p>
+        <div id="collectorBusy" class="collector-busy hidden" role="status"><div class="busy-ball" aria-hidden="true"><span>8</span></div><span>Collecting APA results…</span></div>
+          <p id="collectorStatus" class="callout">Ready. This collection will discover every team BPOW faced in each selected session, then retrieve those teams' full schedules and match results. It may take several minutes.</p>
         <details class="github-help"><summary>How to Refresh the Website Data</summary>
   <ol>
     <li><strong>Sign in to APA.</strong> Open your league account and make sure your team pages load normally.</li>
@@ -531,6 +547,10 @@
     </div>
   </section>
 </main>
+<div id="busyOverlay" class="busy-overlay hidden" role="status" aria-live="polite" aria-label="Loading">
+  <div class="busy-ball" aria-hidden="true"><span>8</span></div>
+  <p id="busyMessage">Working…</p>
+</div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -720,7 +740,7 @@ function renderDirectory() {
 }
 function filteredProfileRows(game) {
   const session=$('profileSession').value,sl=$('profileSL').value,opponent=$('profileOpponent').value,team=$('profileTeam').value;
-  return rowsFor(selectedPlayer,game).filter(r=>(session==='all'||r.session===session)&&(sl==='all'||String(r.opponentSL)===sl)&&(opponent==='all'||opponentKey(r)===opponent)&&(team==='all'||team===String(r.teamId)+'|'+String(r.session||'')+'|'+String(r.format)));
+  return rowsFor(selectedPlayer,game).filter(r=>(session==='all'||r.session===session)&&(sl==='all'||String(r.opponentSL)===sl)&&(opponent==='all'||opponentKey(r)===opponent)&&(team==='all'||team===String(r.team||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('en-US')));
 }
 function updateProfileOptions() {
   const period=$('profileSession').value;
@@ -776,18 +796,20 @@ function playerTeamHistory(id) {
   return [...grouped.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 function renderPlayerTeamInfo(id) {
-  const history=playerTeamHistory(id);
-  const values=[['all','All Teams and Sessions'],...history.map(t=>[
-    t.id+'|'+t.session+'|'+t.format,
-    `${t.name} — ${t.session} (${t.format==='EIGHT'?'8-Ball':'9-Ball'})`
-  ])];
+  const uniqueTeams=new Map();
+  for(const r of rowsFor(id)) {
+    if(!r.team)continue;
+    const normalized=String(r.team).trim().replace(/\s+/g,' ').toLocaleLowerCase('en-US');
+    if(!uniqueTeams.has(normalized))uniqueTeams.set(normalized,r.team.trim());
+  }
+  const values=[['all','All Teams'],...[...uniqueTeams].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>[id,name])];
   options($('profileTeam'),values,'all');
 }
 function openProfile(id) {
   if(selectedPlayer!==id) {
     selectedPlayer=id;
     options($('profileSession'),[['all','Lifetime'],...unique(rowsFor(id).map(r=>r.session).filter(Boolean)).sort().reverse().map(x=>[x,x])],'all');
-    $('profileSL').value='all';$('profileOpponent').value='all';
+    $('profileSL').value='all';$('profileOpponent').value='all';$('profileTeam').value='all';
   }
   const player=players().find(p=>p.id===id);
   if(!player)return;
@@ -795,6 +817,18 @@ function openProfile(id) {
   renderPlayerTeamInfo(id);
   updateProfileOptions();renderProfile();
   $('directoryPanel').classList.add('hidden');$('profilePanel').classList.remove('hidden');
+}
+let busyTimer=null;
+function showBusy(message='Working…') {
+  $('busyMessage').textContent=message;
+  $('busyOverlay').classList.remove('hidden');
+}
+function hideBusy() { $('busyOverlay').classList.add('hidden'); }
+async function withBusy(task,message='Calculating…') {
+  showBusy(message);
+  // Give the browser a frame to paint the pool ball before synchronous calculations.
+  await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  try { return await task(); } finally { hideBusy(); }
 }
 function showTab(tab) {
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==tab));
@@ -1135,7 +1169,10 @@ function wire() {
     if($('profileOpponent').value!=='all')$('profileSL').value='all';
     renderProfile();
   };$('mobileGame').onchange=renderProfile;
-  $('collectorRefresh').onclick=fetchAPAData;
+  $('collectorRefresh').onclick=async()=>{
+    $('collectorBusy').classList.remove('hidden');
+    try { await fetchAPAData(); } finally { $('collectorBusy').classList.add('hidden'); }
+  };
   $('collectorDownload').onclick=()=>downloadJSON('players.json',db);
   $('gameEight').onclick=()=>{planner.game='EIGHT';refreshPlanner(true);$('recommendations').innerHTML='';};
   $('gameNine').onclick=()=>{planner.game='NINE';refreshPlanner(true);$('recommendations').innerHTML='';};
@@ -1145,8 +1182,8 @@ function wire() {
     $(side+'Double').onchange=e=>{planner[side+'Double']=e.target.value;};
   }
 
-  $('blindRecommend').onclick=()=>showRecommendations('blind');
-  $('counterRecommend').onclick=()=>showRecommendations('counter');
+  $('blindRecommend').onclick=()=>withBusy(()=>showRecommendations('blind'),'Finding best put-up…');
+  $('counterRecommend').onclick=()=>withBusy(()=>showRecommendations('counter'),'Finding counter-throws…');
 }
 async function init() {
   wire();
