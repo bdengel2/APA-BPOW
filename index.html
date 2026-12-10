@@ -282,6 +282,45 @@
       #directory td:not(:first-child) { text-align: center; }
     }
     .temperature { font-size: 17px; line-height: 1; }
+
+    /* Final responsive pass: prevent content overflow at phone widths. */
+    html, body, main, .page, .panel, .step, .stepcontent, .game-panel, .profile-columns { max-width: 100%; min-width: 0; }
+    body { overflow-x: clip; }
+    .metrics, .stattiles { min-width: 0; }
+    .metric, .stat { min-width: 0; overflow: hidden; }
+    .stat strong, .metric strong { font-family: Arial, Helvetica, sans-serif; font-variant-numeric: tabular-nums; }
+    .stat strong { font-size: clamp(18px, 3vw, 24px); font-weight: 650; color: #222; line-height: 1.2; }
+    .stat-label { display: block; margin-top: 6px; color: #555; font-size: 12px; line-height: 1.4; }
+    .stat-label b { font-weight: 750; color: #222; }
+    .stat-label span { font-weight: 400; }
+    #matchups .stepnum { background: #262626; color: #fff; }
+    #matchups .game-toggle { border: 2px solid #a4b7c5; }
+    #matchups .game-toggle button { background: #e4eef4; color: #164766; border: 0; cursor: pointer; }
+    #matchups .game-toggle button.active { background: #246b91; color: white; }
+    #matchups .checkrow { padding: 9px; margin: 3px 0; background: #edf5fa; border: 1px solid #c5dbe8; cursor: pointer; }
+    #matchups .checkrow:has(input:checked) { background: #d8ebf6; border-color: #6ca4c4; }
+    #matchups .checkrow input { accent-color: #246b91; min-width: 17px; min-height: 17px; }
+    #matchups .counter-box button { background: #e4eef4; color: #164766; border: 1px solid #8bb3cc; }
+    #matchups .counter-box button:hover { background: #cfe3ef; }
+    @media(max-width:760px) {
+      .panel, .game-panel { padding: 12px; }
+      .profile-columns, .two, .action-grid { display: block; width: 100%; }
+      .game-panel { margin-bottom: 14px; }
+      .toolbar > *, .filterrow label, .stepcontent { min-width: 0; max-width: 100%; }
+      select, input, textarea { max-width: 100%; }
+      .tablewrap, .summary-table { overflow-x: visible; width: 100%; }
+      .tablewrap table, .tablewrap thead, .tablewrap tbody, .tablewrap tr,
+      .tablewrap th, .tablewrap td { display: block; width: 100%; min-width: 0; }
+      .tablewrap thead { display: none; }
+      .tablewrap tr { padding: 10px; margin: 0 0 9px; border: 1px solid #ddd; background: #fff; }
+      .tablewrap td, .summary-table td:not(:first-child) { text-align: left; padding: 5px 0; border: 0; overflow-wrap: anywhere; }
+      .tablewrap td[data-label]:not(:first-child)::before { content: attr(data-label) ': '; font-weight: 750; color: #555; }
+      .summary-table table { min-width: 0; }
+      .stattiles { grid-template-columns: 1fr; }
+      .game-toggle { width: 100%; display: flex; }
+      .game-toggle button { flex: 1; }
+      #matchups .two > div { margin-bottom: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -405,7 +444,7 @@
           <label>APA Authorization Header Value<input type="password" id="collectorAuth" autocomplete="off" placeholder="Your current APA authorization value"><small>Do not share or commit this value. It is used only for the APA request.</small></label>
         </div>
         <p id="collectorStatus" class="callout">Ready. This collection will discover every team BPOW faced in each selected session, then retrieve those teams' full schedules and match results. It may take several minutes.</p>
-        <details class="github-help" open><summary>How to Refresh the Website Data</summary>
+        <details class="github-help"><summary>How to Refresh the Website Data</summary>
   <ol>
     <li><strong>Sign in to APA.</strong> Open your league account and make sure your team pages load normally.</li>
     <li><strong>Get your authorization value.</strong> In Edge, press F12, open Network → Fetch/XHR, refresh the APA page, select a successful <code>graphql</code> request, and copy the <code>authorization</code> value under Request Headers. Never share it or commit it to GitHub.</li>
@@ -464,7 +503,13 @@ function table(headings, rows, responsive=false) {
   return `<table><thead><tr>${headings.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,i)=>`<td data-label="${esc(headings[i])}">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function tiles(pairs, className='metrics') {
-  return `<div class="${className}">${pairs.map(([label,value])=>`<div class="${className==='metrics'?'metric':'stat'}"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join('')}</div>`;
+  return `<div class="${className}">${pairs.map(([label,value])=>{
+    const split=className==='stattiles' ? (label==='Racks Won - Lost' ? ['Racks','Won / Lost'] : label==='Ball Points · Player - Opp.' ? ['Ball Points','Player / Opponent'] : label==='Avg Match Points · Player - Opp.' ? ['Avg Match Points','Player / Opponent'] : label.split(/\s+[·-]\s+/,2)) : [label];
+    const description=split.length>1
+      ? `<span class="stat-label"><b>${esc(split[0])}</b><span> · ${esc(split[1])}</span></span>`
+      : `<span class="stat-label"><b>${esc(label)}</b></span>`;
+    return `<div class="${className==='metrics'?'metric':'stat'}"><strong>${esc(value)}</strong>${description}</div>`;
+  }).join('')}</div>`;
 }
 function currentKeys(game) { return new Set(db.records.filter(r=>r.format===game && String(r.teamId)===String(teamIds[game])).map(key)); }
 function allBpowKeys(game) {
@@ -568,8 +613,8 @@ function renderSummary() {
   const formatPercent=v=>v==null?'—':fixed(v,1)+'%';
   $('summaryTable').innerHTML=`<table><thead><tr>${heads.map(([label,field])=>`<th>${sortHeader(label,field,'summary')}</th>`).join('')}</tr></thead><tbody>`+
     summaryRows.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${temperatureBadge(p.id,game)}${profileButton(p.id)}</div></td>`+
-      `<td>${p.matches}</td><td>${p.wins}</td><td>${p.losses}</td><td>${formatPercent(p.winPct)}</td>`+
-      `<td>${p.avgPoints==null?'—':fixed(p.avgPoints,2)}</td><td>${p.secondary==null?'—':game==='EIGHT'?formatPercent(p.secondary):fixed(p.secondary,1)}</td></tr>`).join('')+
+      `<td data-label="Matches">${p.matches}</td><td data-label="Wins">${p.wins}</td><td data-label="Losses">${p.losses}</td><td data-label="Win %">${formatPercent(p.winPct)}</td>`+
+      `<td data-label="Avg. Pts">${p.avgPoints==null?'—':fixed(p.avgPoints,2)}</td><td data-label="Rack Win % / Ball Pts">${p.secondary==null?'—':game==='EIGHT'?formatPercent(p.secondary):fixed(p.secondary,1)}</td></tr>`).join('')+
     '</tbody></table>';
 }
 function recordLabel(id,game) { const s=stats(rowsFor(id,game));return s.matches?`${s.wins}-${s.losses} (${fixed(s.winPct)}%)`:'—'; }
