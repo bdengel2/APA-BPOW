@@ -229,6 +229,32 @@
     .github-help li { margin: 10px 0; line-height: 1.55; }
     .github-help a { color: #a8322d; }
     @media(max-width:640px) { #summaryMetrics { grid-template-columns: 1fr; } .metric strong { font-size: 25px; } }
+
+    /* Matchup Analyzer uses the same editorial layout as the statistics pages. */
+    #matchups .panel { background: #fff; border: 0; border-top: 4px solid #222; padding: 18px 0; box-shadow: none; }
+    #matchups .step { border-top: 1px solid #ddd; padding: 20px 0; gap: 15px; }
+    #matchups .stepnum { background: #222; color: #fff; border-radius: 0; width: 29px; height: 29px; flex-basis: 29px; font-size: 13px; }
+    #matchups .step h3 { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .035em; }
+    #matchups .game-toggle { border: 1px solid #bbb; border-radius: 0; }
+    #matchups .game-toggle button { background: #f3f3f3; color: #333; border-radius: 0; font-weight: 750; }
+    #matchups .game-toggle button.active { background: #222; color: #fff; }
+    #matchups .counter-box { background: #f5f5f5; border: 1px solid #ddd; border-radius: 0; }
+    #matchups .score-inputs input { border-radius: 0; }
+    #matchups .recommendation { background: #fafafa; border: 1px solid #ddd; border-top: 3px solid #d94037; border-radius: 0; }
+    #matchups .recommendation:first-child { border-top-color: #222; }
+    #matchups button.primary { background: #222; border-color: #222; color: #fff; }
+    #matchups button:not(.primary):hover { background: #e8e8e8; }
+    .metrics { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    #summaryMetrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #summaryMetrics .metric { min-width: 0; width: 100%; overflow: hidden; }
+    #summaryMetrics .metric strong { font-size: clamp(20px, 2.5vw, 32px); line-height: 1.1; white-space: nowrap; overflow-wrap: normal; }
+    #summaryMetrics .metric span { font-size: 10px; letter-spacing: 0; line-height: 1.35; }
+    @media(max-width:720px) {
+      #summaryMetrics { grid-template-columns: 1fr; }
+      #summaryMetrics .metric strong { font-size: clamp(22px, 7vw, 30px); }
+      #matchups .step { gap: 9px; }
+      #matchups .action-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -265,7 +291,7 @@
   <section id="players" class="page hidden">
     <div class="panel" id="directoryPanel">
       <h2>Players</h2>
-      <div class="toolbar"><input type="search" id="playerSearch" placeholder="Search players"><select id="directoryFormat"><option value="all">Both Games</option><option value="EIGHT">8-Ball</option><option value="NINE">9-Ball</option></select><label class="toggle"><input type="checkbox" id="currentOnly" checked> Current Team Players Only</label></div>
+      <div class="toolbar"><input type="search" id="playerSearch" placeholder="Search players"><select id="directoryFormat"><option value="all">Both Games</option><option value="EIGHT">8-Ball</option><option value="NINE">9-Ball</option></select></div>
       <div class="tablewrap directory-table" id="directory"></div>
     </div>
     <div class="panel hidden" id="profilePanel">
@@ -283,11 +309,11 @@
 
     <div id="matchBody">
       <div class="panel">
-        <div class="toolbar"><h2 style="flex:1;margin:0">Matchup Analyzer</h2><button id="lock">Lock</button></div>
+        <div class="toolbar"><h2 style="flex:1;margin:0">Matchup Analyzer</h2></div>
         <div class="step"><span class="stepnum">1</span><div class="stepcontent"><h3>Select Game</h3><div class="game-toggle" role="group" aria-label="Game"><button id="gameEight" class="active" aria-pressed="true">8-Ball</button><button id="gameNine" aria-pressed="false">9-Ball</button></div><p class="muted small">Our Team: <strong id="ourTeamName">Big Pitcher of Water</strong></p><label class="field">Opposing Team <select id="theirTeam"></select></label></div></div>
         <div class="step"><span class="stepnum">2</span><div class="stepcontent"><h3>Players Available / Remaining</h3><div class="two"><div><h4>BPOW</h4><div id="ourAvailable"></div></div><div><h4>Opponent</h4><div id="theirAvailable"></div></div></div><details class="optional"><summary>Double-Play Designations (Optional, Set Before the Night)</summary><div class="toolbar"><label>BPOW <select id="ourDouble"></select></label><label>Opponent <select id="theirDouble"></select></label></div></details></div></div>
         <div class="step"><span class="stepnum">3</span><div class="stepcontent"><h3>Current Score</h3><div class="score-inputs"><label>BPOW Points <input type="number" id="scoreOur" min="0" max="100" value="0"></label><label>Opponent Points <input type="number" id="scoreTheir" min="0" max="100" value="0"></label></div><p class="muted small">Enter the current score. It provides context; recommendations maximize expected remaining match points.</p></div></div>
-        <div class="step"><span class="stepnum">4</span><div class="stepcontent"><h3>Choose Your Move</h3><div class="hot-setting"><label for="recentWeight">Recent Form Weight <strong id="recentWeightValue">25%</strong></label><input type="range" id="recentWeight" min="0" max="50" step="5" value="25"><p class="small muted">Uses each player's last five completed matches to adjust expected points. Set to 0% for historical results only.</p></div><div class="action-grid"><button class="primary" id="blindRecommend">Generate Best BPOW Put-Up</button><div class="counter-box"><label>Opponent Put Up <select id="putUp"></select></label><button id="counterRecommend">Generate Top 3 Counter-Throws</button></div></div><p id="plannerNotice" class="muted small"></p><div id="recommendations" class="recommendations"></div></div></div>
+        <div class="step"><span class="stepnum">4</span><div class="stepcontent"><h3>Choose Your Move</h3><div class="action-grid"><button class="primary" id="blindRecommend">Generate Best BPOW Put-Up</button><div class="counter-box"><label>Opponent Put Up <select id="putUp"></select></label><button id="counterRecommend">Generate Top 3 Counter-Throws</button></div></div><p id="plannerNotice" class="muted small"></p><div id="recommendations" class="recommendations"></div></div></div>
       </div>
     </div>
   </section>
@@ -481,17 +507,34 @@ function renderSummary() {
 }
 function recordLabel(id,game) { const s=stats(rowsFor(id,game));return s.matches?`${s.wins}-${s.losses} (${fixed(s.winPct)}%)`:'—'; }
 function renderDirectory() {
-  const q=$('playerSearch').value.toLowerCase(),game=$('directoryFormat').value;
+  const query=$('playerSearch').value.trim().toLowerCase();
+  const game=$('directoryFormat').value;
   const current=new Set([...currentKeys('EIGHT'),...currentKeys('NINE')]);
-  const list=players().filter(p=>p.name?.toLowerCase().includes(q)&&(game==='all'||rowsFor(p.id,game).length)&&(!$('currentOnly').checked||current.has(p.id)))
-    .map(p=>{const a=stats(rowsFor(p.id,'EIGHT')),b=stats(rowsFor(p.id,'NINE'));const last=[...rowsFor(p.id)].sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0];return {...p,current:current.has(p.id),skill:last?.playerSL||'—',eightWins:a.wins,eightLosses:a.losses,nineWins:b.wins,nineLosses:b.losses};});
+  const list=players()
+    .filter(p=>p.name?.toLowerCase().includes(query)&&(game==='all'||rowsFor(p.id,game).length))
+    .map(p=>{
+      const eight=stats(rowsFor(p.id,'EIGHT'));
+      const nine=stats(rowsFor(p.id,'NINE'));
+      const recent=rowsFor(p.id).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+      return {
+        ...p,current:current.has(p.id),skill:recent?.playerSL||'—',
+        eightMatches:eight.matches,eightPct:eight.winPct,
+        nineMatches:nine.matches,ninePct:nine.winPct
+      };
+    });
   const state=sortState.players;
   list.sort((a,b)=>Number(b.current)-Number(a.current)||compareRows(a,b,state.field,state.dir)||a.name.localeCompare(b.name));
-  $('directory').innerHTML=`<table><thead><tr><th>${sortHeader('Player','name','players')}</th>`+
-    `<th>${sortHeader('8-Ball W','eightWins','players')}</th><th>${sortHeader('8-Ball L','eightLosses','players')}</th>`+
-    `<th>${sortHeader('9-Ball W','nineWins','players')}</th><th>${sortHeader('9-Ball L','nineLosses','players')}</th><th>${sortHeader('Skill Level','skill','players')}</th></tr></thead><tbody>`+
-    list.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div></td>`+
-      `<td>${p.eightWins}</td><td>${p.eightLosses}</td><td>${p.nineWins}</td><td>${p.nineLosses}</td><td>${esc(p.skill)}</td></tr>`).join('')+'</tbody></table>';
+  const head=[
+    ['Player','name'],['Skill Level','skill'],
+    ['8-Ball Total Matches','eightMatches'],['8-Ball Win %','eightPct'],
+    ['9-Ball Total Matches','nineMatches'],['9-Ball Win %','ninePct']
+  ];
+  const pct=v=>v==null?'—':fixed(v,1)+'%';
+  $('directory').innerHTML='<table><thead><tr>'+head.map(([name,field])=>`<th>${sortHeader(name,field,'players')}</th>`).join('')+'</tr></thead><tbody>'+list.map(p=>
+    `<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${profileButton(p.id)}</div></td>`+
+    `<td>${esc(p.skill)}</td><td>${p.eightMatches}</td><td>${pct(p.eightPct)}</td>`+
+    `<td>${p.nineMatches}</td><td>${pct(p.ninePct)}</td></tr>`
+  ).join('')+'</tbody></table>';
 }
 function filteredProfileRows(game) {
   const session=$('profileSession').value,sl=$('profileSL').value,opponent=$('profileOpponent').value;
@@ -645,7 +688,7 @@ function recentForm(playerId) {
 function adjustedEvidence(a,b) {
   const raw=evidence(a,b);
   const form=recentForm(a.id);
-  const weight=Number($('recentWeight').value)/100;
+  const weight=0.25; // Fixed, moderate recent-form adjustment.
   const ceiling=planner.game==='EIGHT'?3:20;
   return {...raw,expected:Math.max(0,Math.min(ceiling,raw.expected+weight*form.difference)),form};
 }
@@ -872,7 +915,7 @@ function wire() {
   $('summaryTable').onclick=e=>{const b=e.target.closest('[data-profile]');if(b){showTab('players');openProfile(b.dataset.profile);}};
   $('summaryBars').onclick=e=>{const b=e.target.closest('[data-profile]');if(b){showTab('players');openProfile(b.dataset.profile);}};
   $('directory').onclick=e=>{const b=e.target.closest('[data-profile]');if(b)openProfile(b.dataset.profile);};
-  $('currentOnly').onchange=renderDirectory;
+
   $('playerSearch').oninput=renderDirectory;$('directoryFormat').onchange=renderDirectory;
   $('backPlayers').onclick=()=>{selectedPlayer=null;$('profilePanel').classList.add('hidden');$('directoryPanel').classList.remove('hidden');};
   $('profileSession').onchange=()=>{updateProfileOptions();renderProfile();};
@@ -898,7 +941,7 @@ function wire() {
     $(side+'Available').onchange=e=>{if(e.target.type!=='checkbox')return;const set=planner[side+'Available'];e.target.checked?set.add(e.target.value):set.delete(e.target.value);refreshPlanner();};
     $(side+'Double').onchange=e=>{planner[side+'Double']=e.target.value;};
   }
-  $('recentWeight').oninput=()=>{$('recentWeightValue').textContent=$('recentWeight').value+'%';};
+
   $('blindRecommend').onclick=()=>showRecommendations('blind');
   $('counterRecommend').onclick=()=>showRecommendations('counter');
 }
