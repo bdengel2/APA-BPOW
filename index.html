@@ -416,7 +416,7 @@
     <button data-tab="summary" class="active">Team Summary</button>
     <button data-tab="players">Players</button>
     <button data-tab="matchups">Matchup Analyzer</button>
-    <button data-tab="methodology">How It Works</button>
+
     <button data-tab="import">Data Import</button>
   </nav>
 </header>
@@ -463,50 +463,10 @@
       <div class="panel">
         <div class="toolbar"><h2 style="flex:1;margin:0">Matchup Analyzer</h2></div>
         <div class="step"><span class="stepnum">1</span><div class="stepcontent"><h3>Select Game</h3><div class="game-toggle" role="group" aria-label="Game"><button id="gameEight" class="active" aria-pressed="true">8-Ball</button><button id="gameNine" aria-pressed="false">9-Ball</button></div><p class="muted small">Our Team: <strong id="ourTeamName">Big Pitcher of Water</strong></p><label class="field">Opposing Team <select id="theirTeam"></select></label></div></div>
-        <div class="step"><span class="stepnum">2</span><div class="stepcontent"><h3>Players Available / Remaining</h3><div class="two"><div><h4>BPOW</h4><div id="ourAvailable"></div></div><div><h4>Opponent</h4><div id="theirAvailable"></div></div></div><details class="optional"><summary>Double-Play Designations (Optional, Set Before the Night)</summary><div class="toolbar"><label>BPOW <select id="ourDouble"></select></label><label>Opponent <select id="theirDouble"></select></label></div></details></div></div>
+        <div class="step"><span class="stepnum">2</span><div class="stepcontent"><h3>Players Available - Remaining</h3><div class="two"><div><h4>BPOW</h4><div id="ourAvailable"></div></div><div><h4>Opponent</h4><div id="theirAvailable"></div></div></div><details class="optional"><summary>Double-Play Designations (Optional, Set Before the Night)</summary><div class="toolbar"><label>BPOW <select id="ourDouble"></select></label><label>Opponent <select id="theirDouble"></select></label></div></details></div></div>
         <div class="step"><span class="stepnum">3</span><div class="stepcontent"><h3>Current Score</h3><div class="score-inputs"><label>BPOW Points <input type="number" id="scoreOur" min="0" max="100" value="0"></label><label>Opponent Points <input type="number" id="scoreTheir" min="0" max="100" value="0"></label></div><p class="muted small">Enter the current score. It provides context; recommendations maximize expected remaining match points.</p></div></div>
         <div class="step"><span class="stepnum">4</span><div class="stepcontent"><h3>Choose Your Move</h3><div class="action-grid"><button class="primary" id="blindRecommend">Generate Best BPOW Put-Up</button><div class="counter-box"><label>Opponent Put Up <select id="putUp"></select></label><button id="counterRecommend">Generate Top 3 Counter-Throws</button></div></div><p id="plannerNotice" class="muted small"></p><div id="recommendations" class="recommendations"></div></div></div>
       </div>
-    </div>
-  </section>
-  <section id="methodology" class="page hidden">
-    <div class="panel methodology">
-      <p class="eyebrow">MATCHUP MODEL / METHODOLOGY</p>
-      <h2>How the Matchup Model Works</h2>
-      <p>The model compares available BPOW players using four things: previous matches against that opponent, recent results, performance against that skill level, and overall results. It also considers which players may be useful later. Higher scores mean better estimated team match-point returns, not guaranteed wins.</p>
-      <h3>1. Variables and Units</h3>
-      <div class="formula">Max Points (M) = maximum match points (3 for 8-Ball; 20 for 9-Ball)<br>
-        Baseline (B) = neutral baseline (1.5 for 8-Ball; 10 for 9-Ball)<br>
-        Match Count (n) = number of observed matches in a sample<br>
-        Points Total (P) = sum of match points in that sample<br>
-        Direct Score (D) = normalized direct-opponent score<br>
-        Skill-Level Score (S) = normalized opponent-skill-level score<br>
-        Overall Score (O) = normalized overall score<br>
-        Recent Form Score (H) = normalized recent-form score<br>
-        Future Points (F) = expected points from future pairings</div>
-      <p>Match points are used instead of racks or ball points because the optimizer's goal is to maximize team match points. All four performance measures are converted to a 0–1 scale before combining them.</p>
-      <h3>2. Historical Performance</h3>
-      <div class="formula">A = (P + 4B) / (n + 4)<br>D = A<sub>direct</sub> / M<br>S = A<sub>skill</sub> / M<br>O = A<sub>overall</sub> / M</div>
-      <p>The four baseline matches are a safety cushion. They stop one unusually good or bad result from controlling the estimate. Direct results use the named opponent; skill results use opponents at the same skill level; overall results use every collected match for that player and game.</p>
-      <h3>3. Recent Form</h3>
-      <div class="formula">R = average points in the last min(5, n) matches<br>C = career average match points<br>Δ = R − C<br>H = clamp((B + Δ) / M, 0, 1)</div>
-      <p>The last five matches show whether the player has been earning more or fewer points than usual. If fewer than five exist, all available matches are used. The adjustment is anchored to the neutral baseline so a recent hot streak doesn't become the entire forecast.</p>
-      <h3>4. Blind Put-Up</h3>
-      <div class="formula">E<sub>blind</sub> = M(0.10D + 0.40H + 0.30S + 0.20O)</div>
-      <p>Before the opponent selects a player, recent form gets the most weight (40%), followed by skill-level performance (30%), overall performance (20%), and direct records (10%). This gives priority to players performing well now while still checking their suitability against the remaining roster. The model averages this result across all available opponents.</p>
-      <h3>5. Counter-Throw</h3>
-      <div class="formula">E<sub>counter</sub> = M(0.45D + 0.25H + 0.20S + 0.10O)</div>
-      <p>Once an opposing player is known, direct head-to-head results become most relevant (45%). Recent form contributes 25%, skill-level history 20%, and overall performance 10%. Small direct samples are moderated by the four-match baseline described above.</p>
-      <h3>6. Preserve Future Matchups</h3>
-      <div class="formula">Ranking score = E + 0.10F</div>
-      <p>The planner looks ahead at possible remaining pairings and adds 10% of their estimated point value to the immediate matchup score. This discourages using a player now if they may be much more valuable against a later opponent. The look-ahead is bounded for speed and checks modeled skill-level totals against 23, but it is not a complete enforcement of every APA lineup rule.</p>
-      <h3>7. Hot and Cold Indicators</h3>
-      <div class="formula">Last-Five PPM = Match Points Earned in the Last Five Completed Matches / 5</div>
-      <p>These badges and the matchup model both use five recent matches, although their scoring methods differ. A player needs five completed matches in the selected game to receive a badge.</p>
-      <ul><li><strong>8-Ball:</strong> 🔥 Hot above 2.0 PPM; 🧊 Cold below 1.0 PPM.</li>
-        <li><strong>9-Ball:</strong> 🔥 Hot above 15.0 PPM; 🧊 Cold below 5.0 PPM.</li>
-        <li>Values between the thresholds receive no badge.</li></ul>
-      <div class="method-note"><strong>Limitations:</strong> These weights are chosen heuristics, not scientifically calibrated probabilities. The model does not simulate the opposing captain's choices or incorporate skill levels already used earlier in the night. The score entered on the matchup page is informational and does not affect rankings. Treat results as guidance, not guaranteed outcomes.</div>
     </div>
   </section>
   <section id="import" class="page hidden">
@@ -547,9 +507,9 @@
     </div>
   </section>
 </main>
-<div id="busyOverlay" class="busy-overlay hidden" role="status" aria-live="polite" aria-label="Loading">
+<div id="busyOverlay" class="busy-overlay" role="status" aria-live="polite" aria-label="Loading">
   <div class="busy-ball" aria-hidden="true"><span>8</span></div>
-  <p id="busyMessage">Working…</p>
+  <p id="busyMessage">Loading player statistics…</p>
 </div>
 <script>
 'use strict';
@@ -570,7 +530,20 @@ const key = row => row.player ? 'name:' + normalizePlayerName(row.player)
   : String(row.memberId || row.memberNumber || row.playerId || '');
 const opponentKey = row => row.opponent ? 'name:' + normalizePlayerName(row.opponent)
   : String(row.opponentMemberId || '');
-const rowsFor = (id, game='all') => db.records.filter(r => key(r) === id && (game === 'all' || r.format === game));
+  let recordIndex=new Map();
+  function rebuildRecordIndex(){
+    recordIndex=new Map();
+    for(const row of db.records){
+      const id=key(row);
+      if(!recordIndex.has(id))recordIndex.set(id,[]);
+      recordIndex.get(id).push(row);
+    }
+    clearPlannerCache();
+  }
+  const rowsFor=(id,game='all')=>{
+    const records=recordIndex.get(id)||[];
+    return game==='all'?records:records.filter(row=>row.format===game);
+  };
 const unique = values => [...new Set(values)];
 function stats(rows) {
   const wins = rows.filter(r => r.result === 'W').length;
@@ -594,7 +567,7 @@ function table(headings, rows, responsive=false) {
 }
 function tiles(pairs, className='metrics') {
   return `<div class="${className}">${pairs.map(([label,value])=>{
-    const split=className==='stattiles' ? (label==='Racks Won - Lost' ? ['Racks','Won / Lost'] : label==='Ball Points · Player - Opp.' ? ['Ball Points','Player / Opponent'] : label==='Avg Match Points · Player - Opp.' ? ['Avg Match Points','Player / Opponent'] : label.split(/\s+[·-]\s+/,2)) : [label];
+    const split=className==='stattiles' ? (label==='Racks Won - Lost' ? ['Racks','Won - Lost'] : label==='Ball Points · Player - Opp.' ? ['Ball Points','Player - Opponent'] : label==='Avg Match Points · Player - Opp.' ? ['Avg Match Points','Player - Opponent'] : label.split(/\s+[·-]\s+/,2)) : [label];
     const description=split.length>1
       ? `<span class="stat-label"><b>${esc(split[0])}</b><span> · ${esc(split[1])}</span></span>`
       : `<span class="stat-label"><b>${esc(label)}</b></span>`;
@@ -704,7 +677,7 @@ function renderSummary() {
   $('summaryTable').innerHTML=`<table><thead><tr>${heads.map(([label,field])=>`<th>${sortHeader(label,field,'summary')}</th>`).join('')}</tr></thead><tbody>`+
     summaryRows.map(p=>`<tr><td><div class="namecell"><strong>${esc(p.name)}</strong>${temperatureBadge(p.id,game)}${profileButton(p.id)}</div></td>`+
       `<td data-label="Matches">${p.matches}</td><td data-label="Wins">${p.wins}</td><td data-label="Losses">${p.losses}</td><td data-label="Win %">${formatPercent(p.winPct)}</td>`+
-      `<td data-label="Avg. Pts">${p.avgPoints==null?'—':fixed(p.avgPoints,2)}</td><td data-label="Rack Win % / Ball Pts per Match">${p.secondary==null?'—':game==='EIGHT'?formatPercent(p.secondary):fixed(p.secondary,1)}</td></tr>`).join('')+
+      `<td data-label="Avg. Pts">${p.avgPoints==null?'—':fixed(p.avgPoints,2)}</td><td data-label="${game==='EIGHT'?'Rack Win %':'Ball Pts per Match'}">${p.secondary==null?'—':game==='EIGHT'?formatPercent(p.secondary):fixed(p.secondary,1)}</td></tr>`).join('')+
     '</tbody></table>';
 }
 function recordLabel(id,game) { const s=stats(rowsFor(id,game));return s.matches?`${s.wins}-${s.losses} (${fixed(s.winPct)}%)`:'—'; }
@@ -835,7 +808,7 @@ function showTab(tab) {
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   window.scrollTo(0,0);
 }
-function merge(data) {
+function merge(data, persist=true) {
   if(!Array.isArray(data.records)||!Array.isArray(data.teams))throw Error('Expected JSON containing records and teams arrays.');
   const teams=new Map(db.teams.map(t=>[String(t.id),t]));
   for(const t of data.teams)teams.set(String(t.id),{...teams.get(String(t.id)),...t});
@@ -845,7 +818,8 @@ function merge(data) {
   for(const r of data.records) {const k=String(r.matchId);if(!updates.has(k))updates.set(k,[]);updates.get(k).push(r);}
   for(const [id,rows] of updates)matches.set(id,rows);
   db={schemaVersion:2,teams:[...teams.values()],records:[...matches.values()].flat()};
-  try { localStorage.setItem(STORAGE,JSON.stringify(db)); }
+    rebuildRecordIndex();
+  try { if(persist) localStorage.setItem(STORAGE,JSON.stringify(db)); }
   catch(error) { console.warn('Browser storage is full; database remains available for download in this tab.',error); }
   return updates.size;
 }
@@ -915,7 +889,11 @@ function recentForm(id){
   const recent=meanPoints(last)??career;
   return {count:last.length,average:recent,career,delta:recent-career};
 }
-function components(a,b){
+  let pairCache=new Map(),pointCache=new Map(),futureCache=new Map();
+  function clearPlannerCache(){pairCache.clear();pointCache.clear();futureCache.clear();}
+  function components(a,b){
+    const cacheKey=planner.game+'|'+a.id+'|'+b.id+'|'+b.sl;
+    if(pairCache.has(cacheKey))return pairCache.get(cacheKey);
   const all=pointRecords(a.id),direct=all.filter(r=>opponentKey(r)===b.id);
   const similar=all.filter(r=>Number(r.opponentSL)===Number(b.sl));
   const prior=planner.game==='EIGHT'?1.5:10;
@@ -940,25 +918,32 @@ function adjustedEvidence(a,b){
   const result=expectedMatchPoints(a,b,'blind');
   return {expected:result.points,direct:result.directCount,similar:result.skillCount,form:result.form};
 }
-function futureValue(us,them,ourSL,theirSL,depth) {
-  if(depth===0)return 0;
-  if(us.length<depth||them.length<depth)return -Infinity;
-  // Exact small-lineup lookahead with bounded search for responsiveness.
-  const a=us.slice(0,8),b=them.slice(0,8);
-  const memo=new Map();
-  function walk(i,mask,used,x,y){
-    if(used===depth)return 0;
-    if(i===a.length)return -Infinity;
-    const k=[i,mask,used,x,y].join(':');if(memo.has(k))return memo.get(k);
-    let best=walk(i+1,mask,used,x,y);
-    for(let j=0;j<b.length;j++)if(!(mask&(1<<j))&&x+a[i].sl+ourSL<=23&&y+b[j].sl+theirSL<=23){
-      const next=walk(i+1,mask|(1<<j),used+1,x+a[i].sl,y+b[j].sl);
-      if(Number.isFinite(next))best=Math.max(best,adjustedEvidence(a[i],b[j]).expected+next);
+  function futureValue(us,them,ourSL,theirSL,depth) {
+    if(depth===0)return 0;
+    if(us.length<depth||them.length<depth)return -Infinity;
+    const a=us.slice(0,8),b=them.slice(0,8);
+    const signature=[planner.game,depth,ourSL,theirSL,
+      a.map(p=>p.id+':'+p.sl).join(','),b.map(p=>p.id+':'+p.sl).join(',')].join('|');
+    if(futureCache.has(signature))return futureCache.get(signature);
+    const points=a.map(p=>b.map(q=>adjustedEvidence(p,q).expected));
+    const memo=new Map();
+    function walk(i,mask,used,x,y){
+      if(used===depth)return 0;
+      if(i===a.length||a.length-i<depth-used)return -Infinity;
+      const k=[i,mask,used,x,y].join(':');
+      if(memo.has(k))return memo.get(k);
+      let best=walk(i+1,mask,used,x,y);
+      for(let j=0;j<b.length;j++){
+        if(mask&(1<<j)||x+a[i].sl+ourSL>23||y+b[j].sl+theirSL>23)continue;
+        const next=walk(i+1,mask|(1<<j),used+1,x+a[i].sl,y+b[j].sl);
+        if(Number.isFinite(next))best=Math.max(best,points[i][j]+next);
+      }
+      memo.set(k,best);return best;
     }
-    memo.set(k,best);return best;
+    const result=walk(0,0,0,0,0);
+    futureCache.set(signature,result);
+    return result;
   }
-  return walk(0,0,0,0,0);
-}
 function slots(side,exclude='') {
   const team=side==='our'?teamIds[planner.game]:planner.opponent;
   const available=planner[side+'Available'];
@@ -1188,18 +1173,21 @@ function wire() {
 async function init() {
   wire();
   try{const saved=localStorage.getItem(STORAGE);if(saved)db=JSON.parse(saved);}catch{}
+  rebuildRecordIndex();
   try {
     const response = await fetch('./data/players.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const shared = await response.json();
-    merge(shared);
+    if(Array.isArray(shared.records)&&Array.isArray(shared.teams)){
+      db=shared; rebuildRecordIndex();
+    } else throw Error('Invalid shared JSON structure');
   } catch (error) {
     console.error('Unable to load shared APA statistics:', error);
     $('summaryBars').innerHTML = '<p class="empty">Could not load shared player data. Check data/players.json in GitHub.</p>';
   }
-  render();
+  try { render(); } finally { hideBusy(); }
 }
-init();
+init().catch(error=>{console.error('Initialization error:',error);hideBusy();});
 </script>
 </body>
 </html>
