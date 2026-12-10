@@ -347,33 +347,42 @@
   </section>
   <section id="methodology" class="page hidden">
     <div class="panel methodology">
-      <p class="eyebrow">HOW THE RECOMMENDATIONS ARE CALCULATED</p>
-      <h2>How It Works</h2>
-      <p>The Matchup Analyzer estimates how many match points a BPOW player might earn, then checks whether saving that player could help in later matches. These are estimates based on collected results, not guaranteed scores.</p>
-      <h3>1. What Counts?</h3>
-      <p>The model uses <strong>match points</strong>, not match wins, racks won, or ball points. In 8-Ball a player can earn up to 3 match points; in 9-Ball, up to 20.</p>
-      <h3>2. Expected Match Points</h3>
-      <div class="formula">Expected Points = (4 × Baseline Points + Points Against Same Skill Level + 2 × Points Against This Opponent) ÷ (4 + Same-Skill-Level Matches + 2 × Direct Matches)</div>
-      <p><strong>Baseline Points</strong> means a neutral starting estimate: 1.5 for 8-Ball and 10 for 9-Ball. <strong>Points Against Same Skill Level</strong> is the total match points earned against players at the opposing player's skill level. <strong>Points Against This Opponent</strong> is the total earned against that exact person.</p>
-      <p>Direct matches count twice because they are more specific. The four baseline matches stop one unusual result from dominating the calculation.</p>
+      <p class="eyebrow">MATCHUP MODEL / METHODOLOGY</p>
+      <h2>How the Matchup Model Works</h2>
+      <p>The model estimates match points for a BPOW player against an available opponent. It uses four measurements: direct history, recent form, skill-level history, and overall results. It then checks possible future pairings. These are decision-support estimates, not probabilities of winning.</p>
+      <h3>1. Variables and Units</h3>
+      <div class="formula">Max Points (M) = maximum match points (3 for 8-Ball; 20 for 9-Ball)<br>
+        Baseline (B) = neutral baseline (1.5 for 8-Ball; 10 for 9-Ball)<br>
+        Match Count (n) = number of observed matches in a sample<br>
+        Points Total (P) = sum of match points in that sample<br>
+        Direct Score (D) = normalized direct-opponent score<br>
+        Skill-Level Score (S) = normalized opponent-skill-level score<br>
+        Overall Score (O) = normalized overall score<br>
+        Recent Form Score (H) = normalized recent-form score<br>
+        Future Points (F) = expected points from future pairings</div>
+      <p>Match points are used instead of racks or ball points because the optimizer's goal is to maximize team match points. All four performance measures are converted to a 0–1 scale before combining them.</p>
+      <h3>2. Historical Performance</h3>
+      <div class="formula">A = (P + 4B) / (n + 4)<br>D = A<sub>direct</sub> / M<br>S = A<sub>skill</sub> / M<br>O = A<sub>overall</sub> / M</div>
+      <p>The value 4 represents four hypothetical matches at the neutral baseline. This prevents a single unusually good or bad match from dominating the estimate. Direct results use the named opponent; skill results use opponents at the same skill level; overall results use every collected match for that player and game.</p>
       <h3>3. Recent Form</h3>
-      <div class="formula">Recent Adjustment = Recent Weight × (Last-Five Average Points − Career Average Points)</div>
-      <p>The optimizer currently compares a player's most recent five matches with their career average. The recent-form slider controls how much this difference changes the estimate. This is separate from the 🔥/🧊 indicators, which use the last four matches.</p>
-      <h3>4. Blind Put-Up vs. Counter-Throw</h3>
-      <p><strong>Blind put-up:</strong> The opponent hasn't selected a player. The model averages expected points against every remaining opponent and considers the players left for later matches.</p>
-      <p><strong>Counter-throw:</strong> The opponent has selected a player. The model estimates points against that specific opponent and checks what matchups remain afterward.</p>
-      <h3>5. Ranking Players</h3>
-      <div class="formula">Ranking Score = Expected Points for This Match + Estimated Points From Future Matchups</div>
-      <p>The three highest-scoring eligible options are shown. The future estimate considers remaining players and skill-level totals, but the tool does not fully validate every APA eligibility rule.</p>
-      <h3>6. Hot and Cold Indicators</h3>
-      <div class="formula">Last-Four PPM = Match Points Earned in Last 4 Matches ÷ 4</div>
-      <p>These icons use the player's last four completed matches in the selected game. Fewer than four matches means no label.</p>
-      <ul>
-        <li><strong>8-Ball:</strong> 🔥 Hot above 2.0 PPM; 🧊 Cold below 1.0 PPM.</li>
+      <div class="formula">R = average points in the last min(5, n) matches<br>C = career average match points<br>Δ = R − C<br>H = clamp((B + Δ) / M, 0, 1)</div>
+      <p>The most recent five matches measure whether the player has been outperforming or underperforming their usual results. If fewer than five exist, all available matches are used. The adjustment is anchored to the neutral baseline so a recent hot streak doesn't become the entire forecast.</p>
+      <h3>4. Blind Put-Up</h3>
+      <div class="formula">E<sub>blind</sub> = M(0.10D + 0.40H + 0.30S + 0.20O)</div>
+      <p>When the opponent hasn't selected a player, recent form gets the most weight (40%), followed by skill-level performance (30%), overall performance (20%), and direct records (10%). This gives priority to players performing well now while still checking their suitability against the remaining roster. The model averages this result across all available opponents.</p>
+      <h3>5. Counter-Throw</h3>
+      <div class="formula">E<sub>counter</sub> = M(0.45D + 0.25H + 0.20S + 0.10O)</div>
+      <p>Once an opposing player is known, direct head-to-head results become most relevant (45%). Recent form contributes 25%, skill-level history 20%, and overall performance 10%. Small direct samples are moderated by the four-match baseline described above.</p>
+      <h3>6. Preserve Future Matchups</h3>
+      <div class="formula">Ranking score = E + 0.10F</div>
+      <p>The planner looks ahead at possible remaining pairings and adds 10% of their estimated point value to the immediate matchup score. This discourages using a player now if they may be much more valuable against a later opponent. The look-ahead is bounded for speed and checks modeled skill-level totals against 23, but it is not a complete enforcement of every APA lineup rule.</p>
+      <h3>7. Hot and Cold Indicators</h3>
+      <div class="formula">Last-Five PPM = Match Points Earned in the Last Five Completed Matches / 5</div>
+      <p>These badges and the matchup model both use five recent matches, although their scoring methods differ. A player needs five completed matches in the selected game to receive a badge.</p>
+      <ul><li><strong>8-Ball:</strong> 🔥 Hot above 2.0 PPM; 🧊 Cold below 1.0 PPM.</li>
         <li><strong>9-Ball:</strong> 🔥 Hot above 15.0 PPM; 🧊 Cold below 5.0 PPM.</li>
-        <li>Players between the limits receive no icon. Exactly 2.0 or 15.0 is not Hot; exactly 1.0 or 5.0 is not Cold.</li>
-      </ul>
-      <div class="method-note"><strong>Keep in mind:</strong> The model uses historical results and limited future-matchup planning. It does not know the opposing captain's strategy. The current score is informational and does not change the ranking. Use the recommendations as guidance.</div>
+        <li>Values between the thresholds receive no badge.</li></ul>
+      <div class="method-note"><strong>Limitations:</strong> These weights are chosen heuristics, not scientifically calibrated probabilities. The model does not simulate the opposing captain's choices or incorporate skill levels already used earlier in the night. The score entered on the matchup page is informational and does not affect rankings. Treat results as guidance, not guaranteed outcomes.</div>
     </div>
   </section>
   <section id="import" class="page hidden">
@@ -495,26 +504,26 @@ function matchPoints(r,game) {
   const value=game==='EIGHT'?(r.eightPoints??r.points):(r.nineMatchPoints??r.points);
   return value==null?null:Number(value);
 }
-function lastFourTemperature(playerId, game) {
+function lastFiveTemperature(playerId, game) {
   const points = row => game === 'EIGHT'
     ? (row.eightPoints ?? row.points)
     : (row.nineMatchPoints ?? row.points);
   const matches = rowsFor(playerId, game)
     .filter(row => row.date && points(row) != null && Number.isFinite(Number(points(row))))
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .slice(0, 4);
-  if (matches.length < 4) return { status: 'neutral', average: null };
-  const average = matches.reduce((total, row) => total + Number(points(row)), 0) / 4;
+    .slice(0, 5);
+  if (matches.length < 5) return { status: 'neutral', average: null };
+  const average = matches.reduce((total, row) => total + Number(points(row)), 0) / 5;
   const hotLimit = game === 'EIGHT' ? 2.0 : 15.0;
   const coldLimit = game === 'EIGHT' ? 1.0 : 5.0;
   return { status: average > hotLimit ? 'hot' : average < coldLimit ? 'cold' : 'neutral', average };
 }
 function temperatureBadge(playerId, game) {
-  const result = lastFourTemperature(playerId, game);
+  const result = lastFiveTemperature(playerId, game);
   if (result.status === 'neutral') return '';
   const emoji = result.status === 'hot' ? '🔥' : '🧊';
   const label = result.status === 'hot' ? 'Hot' : 'Cold';
-  return `<span class="temperature" title="${label}: ${result.average.toFixed(2)} PPM over the last 4 matches" aria-label="${label} player">${emoji}</span>`;
+  return `<span class="temperature" title="${label}: ${result.average.toFixed(2)} PPM over the last 5 matches" aria-label="${label} player">${emoji}</span>`;
 }
 function renderSummary() {
   const game=$('summaryFormat').value, period=$('summaryPeriod').value, session=latestSession(game), metric=$('barMetric').value;
