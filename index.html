@@ -406,6 +406,30 @@
     .collector-busy.hidden { display: none !important; }
     .collector-busy .busy-ball { width: 34px; height: 34px; flex: 0 0 34px; }
     .collector-busy .busy-ball span { width: 19px; height: 19px; font-size: 12px; }
+
+    /* Mobile tables remain tables: compact columns and readable text, not cards. */
+    @media (max-width: 760px) {
+      .tablewrap, .directory-table, #summaryTable.summary-table { overflow-x: auto !important; max-width: 100%; width: 100%; -webkit-overflow-scrolling: touch; }
+      .tablewrap table, .directory-table table, #summaryTable.summary-table table { display: table !important; width: 100% !important; min-width: 0 !important; table-layout: fixed; border-collapse: collapse; }
+      .tablewrap thead, .directory-table thead, #summaryTable.summary-table thead { display: table-header-group !important; }
+      .tablewrap tbody, .directory-table tbody, #summaryTable.summary-table tbody { display: table-row-group !important; }
+      .tablewrap tr, .directory-table tr, #summaryTable.summary-table tr { display: table-row !important; border: 0 !important; margin: 0 !important; padding: 0 !important; }
+      .tablewrap th, .tablewrap td, .directory-table th, .directory-table td,
+      #summaryTable.summary-table th, #summaryTable.summary-table td {
+        display: table-cell !important; width: auto !important; min-width: 0 !important;
+        padding: 7px 3px !important; font-size: 10px; line-height: 1.25;
+        vertical-align: middle; overflow-wrap: anywhere; word-break: normal;
+      }
+      .tablewrap td[data-label]::before, #summaryTable.summary-table td[data-label]::before { content: none !important; display: none !important; }
+      .tablewrap td:not(:first-child), #summaryTable.summary-table td:not(:first-child) { text-align: center !important; }
+      .tablewrap td:first-child, #summaryTable.summary-table td:first-child { text-align: left !important; }
+      .tablewrap .namecell { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+      .tablewrap .profile-button { font-size: 9px; white-space: normal; padding: 1px 0; }
+      .tablewrap .sorthead { display: inline-flex; white-space: normal; font-size: 9px; line-height: 1.2; }
+      .tablewrap .sort-arrow { font-size: 8px; }
+      .tablewrap th:first-child, .tablewrap td:first-child { width: 27% !important; }
+      #directory th:first-child, #directory td:first-child { width: 29% !important; }
+    }
   </style>
 </head>
 <body>
