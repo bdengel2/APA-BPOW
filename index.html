@@ -596,7 +596,7 @@
       <div class="panel">
         <h2>APA Data Collector</h2>
         <p class="muted small">Retrieve team rosters, schedules and completed match results from APA GraphQL. The collector runs in your browser. Your authorization value is never saved.</p>
-        <div class="toolbar"><button id="collectorRefresh" class="primary">Fetch Data</button><button id="collectorDownload" disabled>Download Website JSON</button></div>
+        <div class="toolbar"><button id="collectorRefresh" class="primary">Run Collection</button><label>Mode <select id="collectorMode"><option value="quick">Quick Update (Current Session)</option><option value="full">Full Rebuild (All Sessions)</option></select></label><button id="collectorDownload" disabled>Download Website JSON</button></div>
         <div class="collector-fields">
           <label>BPOW Team IDs (opposing teams discovered automatically)<textarea id="collectorIds" rows="9">13098130
 13006827
@@ -611,12 +611,12 @@
           <label>APA Authorization Header Value<input type="password" id="collectorAuth" autocomplete="off" placeholder="Your current APA authorization value"><small>Do not share or commit this value. It is used only for the APA request.</small></label>
         </div>
         <div id="collectorBusy" class="collector-busy hidden" role="status"><div class="busy-ball" aria-hidden="true"><span>8</span></div><span>Collecting APA results…</span></div>
-          <p id="collectorStatus" class="callout">Ready. This collection will discover every team BPOW faced in each selected session, then retrieve those teams' full schedules and match results. It may take several minutes.</p>
+          <p id="collectorStatus" class="callout">Ready. Quick Update checks the entire current session, including older scheduled matches with delayed individual results. Full Rebuild checks all selected historical sessions.</p>
         <details class="github-help"><summary>How to Refresh the Website Data</summary>
   <ol>
     <li><strong>Sign in to APA.</strong> Open your league account and make sure your team pages load normally.</li>
     <li><strong>Get your authorization value.</strong> In Edge, press F12, open Network → Fetch/XHR, refresh the APA page, select a successful <code>graphql</code> request, and copy the <code>authorization</code> value under Request Headers. Never share it or commit it to GitHub.</li>
-    <li><strong>Collect results.</strong> Return here, leave the 10 BPOW team IDs listed, paste your authorization value, and click <strong>Fetch Data</strong>. The collector discovers opposing teams, then retrieves their full session match results.</li>
+    <li><strong>Collect results.</strong> Return here, leave the 10 BPOW team IDs listed, paste your authorization value, and click <strong>Fetch Data</strong>. Quick Update checks all current-session team schedules and retrieves missing, incomplete or schedule-changed results. Full Rebuild retrieves all selected historical sessions.</li>
     <li><strong>Check completion.</strong> Wait for the status to say <strong>Complete</strong>. If it reports failed requests, do not publish a partial file. Refresh your APA login and retry.</li>
     <li><strong>Download.</strong> Click <strong>Download Website JSON</strong>. Your browser downloads <code>players.json</code>.</li>
     <li><strong>Replace GitHub data.</strong> Open <a href="https://github.com/bdengel2/APA-BPOW" target="_blank" rel="noopener noreferrer">bdengel2/APA-BPOW</a>, go into the <code>data</code> folder, choose <strong>Add file → Upload files</strong>, and upload the new <code>players.json</code>. Replace the existing file, not the root <code>index.html</code>.</li>
@@ -939,7 +939,7 @@ function merge(data, persist=true) {
   const updates=new Map();
   for(const r of data.records) {const k=String(r.matchId);if(!updates.has(k))updates.set(k,[]);updates.get(k).push(r);}
   for(const [id,rows] of updates)matches.set(id,rows);
-  db={schemaVersion:2,teams:[...teams.values()],records:[...matches.values()].flat()};
+  db={schemaVersion:2,teams:[...teams.values()],records:[...matches.values()].flat(),collectionState:db.collectionState || {}};
     rebuildRecordIndex();
   try { if(persist) localStorage.setItem(STORAGE,JSON.stringify(db)); }
   catch(error) { console.warn('Browser storage is full; database remains available for download in this tab.',error); }
@@ -1128,7 +1128,7 @@ async function apaQuery(name,id,query,auth){
   return body.data;
 }
 function extractMatch(match){
-  if(!match?.isFinalized)return [];
+  if(!match)return [];
   const home=match.results?.find(x=>x.homeAway==='HOME')?.scores||[];
   const away=match.results?.find(x=>x.homeAway==='AWAY')?.scores||[];
   const records=[];
@@ -1157,97 +1157,146 @@ function downloadJSON(name,data){
   link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function fetchAPAData() {
-  const auth=$('collectorAuth').value.trim();
-  const seedIds=[...new Set(($('collectorIds').value.match(/\d+/g)||[]).map(Number))];
-  const status=$('collectorStatus');
-  if(!auth||!seedIds.length){status.textContent='Enter BPOW team IDs and a current APA authorization value.';return;}
-  $('collectorRefresh').disabled=true;
-  $('collectorDownload').disabled=true;
-  const teams=new Map(),matchIds=new Set(),seenSchedules=new Set(),failures=[];
-  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  const updateTeam=(id,fields)=>{
-    const k=String(id);
-    teams.set(k,{...(teams.get(k)||{id:Number(id)}),...fields});
+  const auth = $('collectorAuth').value.trim();
+  const seedIds = [...new Set(($('collectorIds').value.match(/\d+/g) || []).map(Number))];
+  const mode = $('collectorMode').value;
+  const status = $('collectorStatus');
+  if (!auth || !seedIds.length) {
+    status.textContent = 'Enter the BPOW team IDs and your current APA authorization value.';
+    return;
+  }
+  $('collectorRefresh').disabled = true;
+  $('collectorMode').disabled = true;
+  $('collectorDownload').disabled = true;
+  const teams = new Map();
+  const schedulesSeen = new Set();
+  const matches = new Map();
+  const failures = [];
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const existingCounts = new Map();
+  for (const row of db.records) {
+    const id = String(row.matchId);
+    existingCounts.set(id, (existingCounts.get(id) || 0) + 1);
+  }
+  const previousState = db.collectionState || {};
+  const nextState = {...previousState};
+  const updateTeam = (id, fields) => {
+    const k = String(id);
+    teams.set(k, {...(teams.get(k) || {id: Number(id)}), ...fields});
   };
-  async function loadTeam(id,root=false) {
-    const k=String(id);
-    if(seenSchedules.has(k))return;
-    seenSchedules.add(k);
-    const [roster,schedule]=await Promise.all([
-      apaQuery('teamRoster',Number(id),rosterQuery,auth),
-      apaQuery('teamSchedule',Number(id),scheduleQuery,auth)
+  const scheduleSignature = m => JSON.stringify([
+    m.status, Boolean(m.isFinalized), Boolean(m.isScored), Boolean(m.isBye),
+    m.home?.id, m.away?.id
+  ]);
+  function registerMatch(m) {
+    if (!m.id || m.isBye) return;
+    const id = String(m.id);
+    const old = matches.get(id);
+    if (!old || (m.isFinalized && m.isScored)) matches.set(id, m);
+  }
+  async function loadTeam(id, isSeed = false) {
+    const k = String(id);
+    if (schedulesSeen.has(k)) return;
+    schedulesSeen.add(k);
+    const [roster, schedule] = await Promise.all([
+      apaQuery('teamRoster', Number(id), rosterQuery, auth),
+      apaQuery('teamSchedule', Number(id), scheduleQuery, auth)
     ]);
-    if(!roster?.team||!schedule?.team)throw Error('No team roster or schedule returned for team '+id);
-    const t=roster.team;
-    updateTeam(id,{
-      id:Number(id),name:t.name,division:t.division?.id,format:t.division?.type,
-      rosterMembers:(t.roster||[]).map(x=>String(x.member?.id||x.id)),
-      isBPOWSeed:root
+    if (!roster?.team || !schedule?.team) throw Error('No team data for ' + id);
+    const t = roster.team;
+    updateTeam(id, {
+      id: Number(id), name: t.name, division: t.division?.id,
+      format: t.division?.type,
+      rosterMembers: (t.roster || []).map(x => String(x.member?.id || x.id)),
+      isBPOWSeed: isSeed || Boolean(teams.get(k)?.isBPOWSeed)
     });
-    for(const m of schedule.team.matches||[]){
-      if(m.id&&m.isFinalized&&m.isScored&&!m.isBye)matchIds.add(Number(m.id));
-      for(const side of [m.home,m.away]){
-        if(!side?.id)continue;
-        updateTeam(side.id,{id:Number(side.id),name:side.name,division:t.division?.id,format:m.type||t.division?.type});
+    for (const m of schedule.team.matches || []) {
+      registerMatch(m);
+      for (const side of [m.home, m.away]) {
+        if (!side?.id) continue;
+        updateTeam(side.id, {id: Number(side.id), name: side.name,
+          division: t.division?.id, format: m.type || t.division?.type});
       }
     }
-    await pause(120);
+    await pause(80);
   }
   try {
-    // Phase 1: Discover the entire set of opponents from the ten BPOW schedules.
-    for(let i=0;i<seedIds.length;i++){
-      status.textContent=`Phase 1/3: Discovering BPOW divisions (${i+1}/${seedIds.length}) · Team ${seedIds[i]}`;
-      await loadTeam(seedIds[i],true);
+    // Fall 2026 is the latest session represented by the BPOW seed IDs.
+    // Determine it from the existing database, not today's date or match date.
+    const seedTeams = seedIds.map(id => db.teams.find(t => String(t.id) === String(id))).filter(Boolean);
+    const currentSeeds = seedTeams.filter(t =>
+      String(t.id) === String(teamIds.EIGHT) || String(t.id) === String(teamIds.NINE));
+    const activeSeeds = mode === 'full' ? seedIds :
+      [...new Set([...currentSeeds.map(t => Number(t.id)),
+        Number(teamIds.EIGHT), Number(teamIds.NINE)])].filter(Number.isFinite);
+    if (!activeSeeds.length) throw Error('Current BPOW team IDs could not be determined.');
+    for (let i = 0; i < activeSeeds.length; i++) {
+      status.textContent = `Checking BPOW schedules (${i + 1}/${activeSeeds.length})`;
+      await loadTeam(activeSeeds[i], true);
     }
-    const discovered=[...teams.keys()].filter(id=>!seenSchedules.has(id));
-    // Phase 2: Every discovered opponent's complete session schedule, not just its BPOW matchup.
-    for(let i=0;i<discovered.length;i++){
-      const id=discovered[i];
-      status.textContent=`Phase 2/3: Loading all division teams (${i+1}/${discovered.length}) · Team ${id}`;
-      try { await loadTeam(id,false); }
-      catch(error){
-        if(/expired|forbidden|unauthor/i.test(error.message))throw error;
-        failures.push('Team '+id+': '+error.message);
-      }
+    // Discover every team in the relevant divisions and read its WHOLE schedule.
+    const discovered = [...teams.keys()].filter(id => !schedulesSeen.has(id));
+    for (let i = 0; i < discovered.length; i++) {
+      status.textContent = `Checking division schedules (${i + 1}/${discovered.length})`;
+      try { await loadTeam(discovered[i]); }
+      catch (error) { failures.push('Team ' + discovered[i] + ': ' + error.message); }
     }
-    const ids=[...matchIds],records=[];
-    // Phase 3: Fetch each finalized match once, with BOTH teams' individual results.
-    for(let i=0;i<ids.length;i++){
-      const id=ids[i];
-      status.textContent=`Phase 3/3: Retrieving match results (${i+1}/${ids.length}) · Match ${id}`;
+    if (failures.length) throw Error(failures.slice(0, 5).join(' | '));
+    const eligible = [...matches.values()].filter(m => m.isScored || m.isFinalized);
+    // Old JSON files have no collectionState. Fewer than ten player-side records
+    // means the five individual positions may be incomplete. Recheck them.
+    // A schedule status change also triggers a fresh detailed request.
+    const needed = eligible.filter(m => {
+      if (mode === 'full') return true;
+      const id = String(m.id);
+      const count = existingCounts.get(id) || 0;
+      const previous = previousState[id];
+      return !count || count < 10 || previous?.incomplete ||
+        (previous?.schedule && previous.schedule !== scheduleSignature(m));
+    });
+    const updates = [];
+    let pending = 0;
+    for (let i = 0; i < needed.length; i++) {
+      const m = needed[i], id = String(m.id);
+      status.textContent = `Retrieving new or incomplete results (${i + 1}/${needed.length}) · ${id}`;
       try {
-        const match=(await apaQuery('MatchPage',id,matchQuery,auth))?.match;
-        if(!match||!match.isFinalized)throw Error('Finalized match details unavailable');
-        const extracted=extractMatch(match);
-        if(!extracted.length)throw Error('No individual scores returned');
-        records.push(...extracted);
-      }catch(error){
-        if(/expired|forbidden|unauthor/i.test(error.message))throw error;
-        failures.push('Match '+id+': '+error.message);
+        const match = (await apaQuery('MatchPage', Number(id), matchQuery, auth))?.match;
+        if (!match) throw Error('No match detail returned');
+        const extracted = extractMatch(match);
+        const incomplete = !m.isFinalized || !m.isScored || extracted.length < 10;
+        nextState[id] = {schedule: scheduleSignature(m), incomplete};
+        if (!extracted.length) { pending++; continue; }
+        updates.push(...extracted);
+      } catch (error) {
+        failures.push('Match ' + id + ': ' + error.message);
       }
-      await pause(130);
+      await pause(100);
     }
-    if(failures.length){
-      // Never silently publish a partial replacement as a complete database.
-      status.textContent=`Collection incomplete: ${failures.length} requests failed. Existing website data has NOT been replaced. First failures: ${failures.slice(0,6).join(' | ')}. Retry after checking APA access.`;
-      return;
-    }
-    if(!records.length)throw Error('No completed individual match results were returned. Nothing was imported.');
-    // Preserve previously imported historical matches while updating fetched IDs.
-    merge({teams:[...teams.values()],records});
+    if (failures.length) throw Error(failures.slice(0, 5).join(' | '));
+    // Commit only after every request succeeds. Unfetched historical records
+    // are preserved. Fetched match IDs replace their prior player-side records.
+    merge({teams: [...teams.values()], records: updates});
+    db.collectionState = nextState;
     render();
-    $('collectorDownload').disabled=false;
-    status.textContent=`Complete: ${seedIds.length} BPOW seed teams; ${teams.size} total division teams; ${ids.length} finalized team matches; ${records.length} individual player records. Download Website JSON, then replace data/players.json in GitHub.`;
-    $('collectorCounts').innerHTML=tiles([
-      ['Teams in Database',teams.size],['Finalized Team Matches',ids.length],['Individual Results',records.length]
+    $('collectorDownload').disabled = false;
+    status.textContent = `Complete (${mode === 'quick' ? 'Quick Update' : 'Full Rebuild'}): ` +
+      `${teams.size} teams checked; ${eligible.length} finalized team matches; ` +
+      `${needed.length} detailed match requests; ${updates.length} player records refreshed; ` +
+      `${pending} matches still without completed individual scores. ` +
+      'Download Website JSON and replace data/players.json in GitHub.';
+    $('collectorCounts').innerHTML = tiles([
+      ['Teams Checked', teams.size], ['Matches Checked', eligible.length],
+      ['Detailed Requests', needed.length], ['Player Records Updated', updates.length]
     ]);
-    $('collectorTable').innerHTML=table(['Team','Division','Game'],[...teams.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(t=>[
-      esc(t.name),esc(t.division),esc(t.format)
-    ]));
-  }catch(error){
-    status.textContent='Collection stopped: '+error.message+'. Existing website data remains unchanged. Refresh your APA login if the token expired.';
-  }finally{
-    $('collectorRefresh').disabled=false;
+    $('collectorTable').innerHTML = table(['Team', 'Division', 'Game'],
+      [...teams.values()].sort((a,b) => String(a.name).localeCompare(String(b.name)))
+        .map(t => [esc(t.name), esc(t.division), esc(t.format)]));
+  } catch (error) {
+    status.textContent = 'Collection stopped: ' + error.message +
+      '. No new results were applied. Refresh your APA authorization and retry.';
+  } finally {
+    $('collectorRefresh').disabled = false;
+    $('collectorMode').disabled = false;
   }
 }
 function wire() {
